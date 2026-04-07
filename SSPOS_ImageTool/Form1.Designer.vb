@@ -33,6 +33,7 @@ Partial Class Form1
         Me.cmdeDeleteImage = New System.Windows.Forms.Button()
         Me.PictureBox2 = New System.Windows.Forms.PictureBox()
         Me.Label4 = New System.Windows.Forms.Label()
+        Me.lblBarcodeHint = New System.Windows.Forms.Label()
         Me.txtBarcodelookup = New System.Windows.Forms.TextBox()
         Me.txtMessage = New System.Windows.Forms.TextBox()
         Me.FlowLayoutPanel1 = New System.Windows.Forms.FlowLayoutPanel()
@@ -145,6 +146,7 @@ Partial Class Form1
         Me.SplitContainer1.Panel1.Controls.Add(Me.cmdeDeleteImage)
         Me.SplitContainer1.Panel1.Controls.Add(Me.PictureBox2)
         Me.SplitContainer1.Panel1.Controls.Add(Me.Label4)
+        Me.SplitContainer1.Panel1.Controls.Add(Me.lblBarcodeHint)
         Me.SplitContainer1.Panel1.Controls.Add(Me.txtBarcodelookup)
         Me.SplitContainer1.Panel1.Controls.Add(Me.txtMessage)
         Me.SplitContainer1.Panel1.Controls.Add(Me.FlowLayoutPanel1)
@@ -216,13 +218,24 @@ Partial Class Form1
         Me.Label4.TabIndex = 22
         Me.Label4.Text = "Scan Item - Barcode Lookup API"
         '
+        'lblBarcodeHint
+        '
+        Me.lblBarcodeHint.AutoSize = True
+        Me.lblBarcodeHint.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblBarcodeHint.ForeColor = System.Drawing.SystemColors.GrayText
+        Me.lblBarcodeHint.Location = New System.Drawing.Point(13, 40)
+        Me.lblBarcodeHint.Name = "lblBarcodeHint"
+        Me.lblBarcodeHint.Size = New System.Drawing.Size(158, 15)
+        Me.lblBarcodeHint.TabIndex = 33
+        Me.lblBarcodeHint.Text = "Scan or type UPC, then Enter"
+        '
         'txtBarcodelookup
         '
         Me.txtBarcodelookup.Anchor = CType((((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Bottom) _
             Or System.Windows.Forms.AnchorStyles.Left) _
             Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.txtBarcodelookup.Font = New System.Drawing.Font("Segoe UI Semibold", 14.25!, System.Drawing.FontStyle.Bold)
-        Me.txtBarcodelookup.Location = New System.Drawing.Point(13, 45)
+        Me.txtBarcodelookup.Location = New System.Drawing.Point(13, 58)
         Me.txtBarcodelookup.Name = "txtBarcodelookup"
         Me.txtBarcodelookup.Size = New System.Drawing.Size(518, 33)
         Me.txtBarcodelookup.TabIndex = 23
@@ -233,7 +246,7 @@ Partial Class Form1
             Or System.Windows.Forms.AnchorStyles.Left) _
             Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.txtMessage.Font = New System.Drawing.Font("Segoe UI Semibold", 14.25!, System.Drawing.FontStyle.Bold)
-        Me.txtMessage.Location = New System.Drawing.Point(13, 84)
+        Me.txtMessage.Location = New System.Drawing.Point(13, 97)
         Me.txtMessage.Name = "txtMessage"
         Me.txtMessage.ReadOnly = True
         Me.txtMessage.Size = New System.Drawing.Size(596, 33)
@@ -268,7 +281,7 @@ Partial Class Form1
         '
         Me.cmdSearchBL.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.cmdSearchBL.FlatStyle = System.Windows.Forms.FlatStyle.Popup
-        Me.cmdSearchBL.Location = New System.Drawing.Point(534, 45)
+        Me.cmdSearchBL.Location = New System.Drawing.Point(534, 58)
         Me.cmdSearchBL.Name = "cmdSearchBL"
         Me.cmdSearchBL.Size = New System.Drawing.Size(75, 33)
         Me.cmdSearchBL.TabIndex = 25
@@ -611,6 +624,7 @@ Partial Class Form1
     Friend WithEvents Label5 As Label
     Friend WithEvents Button3 As Button
     Friend WithEvents txtBarcodelookup As TextBox
+    Friend WithEvents lblBarcodeHint As Label
     Friend WithEvents Label4 As Label
     Friend WithEvents txtMessage As TextBox
     Friend WithEvents FlowLayoutPanel1 As FlowLayoutPanel

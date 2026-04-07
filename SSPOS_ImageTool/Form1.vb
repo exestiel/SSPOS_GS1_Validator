@@ -181,41 +181,50 @@ Public Class Form1
             MessageBox.Show(ex.Message)
         End Try
     End Sub
+    Private Sub NotifyDatabaseConfigurationNeeded(detail As String)
+        MessageBox.Show(detail, "Database connection", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+        TabControl1.SelectedIndex = 1
+        cmdConfigureDatabaseConnection.Focus()
+    End Sub
+
     Private Sub cmdSearchBL_Click(sender As Object, e As EventArgs) Handles cmdSearchBL.Click
         Try
-            CircularProgress1.Show()
-            'CircularProgress2.Show()
-
-            'first remove controls
             If FlowLayoutPanel1.Controls.Count > 0 Then
                 ClearControls()
             End If
 
-            If txtBarcodelookup.Text = String.Empty Then
+            If String.IsNullOrWhiteSpace(txtBarcodelookup.Text) Then
+                txtMessage.Text = "Enter a barcode first."
                 Exit Sub
+            End If
+
+            If String.IsNullOrWhiteSpace(conn_string) Then
+                txtMessage.Text = "Configure the database on the Settings tab."
+                NotifyDatabaseConfigurationNeeded("Add your SQL Server connection on the Settings tab.")
+                Exit Sub
+            End If
+
+            CircularProgress1.Show()
+            CircularProgress1.BringToFront()
+
+            Dim dt As DataTable = GetItem(txtBarcodelookup.Text.Trim)
+            If dt.Rows.Count > 0 Then
+                PictureBox2.ImageLocation = ""
+                txtBarcodelookup.SelectAll()
+                txtBarcodelookup.Focus()
+
+                ShowCurrentLocalImage()
+
+                txtMessage.Text = "Item found — loading Google Images…"
+                CircularProgress1.Hide()
             Else
-                Dim dt As DataTable = GetItem(txtBarcodelookup.Text.Trim)
-                If dt.Rows.Count > 0 Then
-                    PictureBox2.ImageLocation = ""
-                    txtBarcodelookup.SelectAll()
-                    txtBarcodelookup.Focus()
-
-                    'show if the image is already loaded locally
-                    ShowCurrentLocalImage()
-
-                    txtMessage.Text = "Started Web API"
-                    CircularProgress1.Hide()
-
-
-                Else
-                    PictureBox2.ImageLocation = ""
-                    txtMessage.Text = "Item not found."
-                    txtBarcodelookup.SelectAll()
-                    txtBarcodelookup.Focus()
-                    CircularProgress1.Hide()
-                    CircularProgress2.Hide()
-                    Exit Sub
-                End If
+                PictureBox2.ImageLocation = ""
+                txtMessage.Text = "Item not found."
+                txtBarcodelookup.SelectAll()
+                txtBarcodelookup.Focus()
+                CircularProgress1.Hide()
+                CircularProgress2.Hide()
+                Exit Sub
             End If
 
             'now look to see if the image already exists in the local folder
@@ -303,8 +312,15 @@ Public Class Form1
 
             cmdSearchGoogle_Click(Nothing, Nothing)
 
+        Catch ex As SqlException
+            CircularProgress1.Hide()
+            CircularProgress2.Hide()
+            txtMessage.Text = "Could not connect to the database."
+            NotifyDatabaseConfigurationNeeded("Unable to reach the database. Verify your SQL Server settings on the Settings tab." & vbCrLf & vbCrLf & ex.Message)
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            CircularProgress1.Hide()
+            CircularProgress2.Hide()
+            MessageBox.Show(ex.Message, "Barcode search", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
     End Sub
     Private Sub CopyPicturebox(ByVal controladd As FlowLayoutPanel, ByVal no As String, ByRef i As Bitmap, ByVal imgurl As String)
@@ -487,7 +503,9 @@ Public Class Form1
 
             ProgressPanel3.Hide()
         Catch ex As Exception
-            txtMessage2.Text = "There are no more image..."
+            txtMessage2.Text = "There are no more images."
+            txtMessage.Text = "There are no more images."
+            ProgressPanel3.Hide()
             Return
         End Try
 
