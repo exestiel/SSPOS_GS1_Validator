@@ -1,0 +1,44 @@
+## Build results
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+## Visual Studio
+.vs/
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+*.userprefs
+
+## NuGet
+packages/
+nuget.exe
+
+*.nupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+## WebView2 / Edge user data (often under bin)
+*.WebView2/
+
+## Backup / local
+*.vbproj.bak
+*.bak
+*.tmp
+*.temp
+
+## Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+## ReSharper / Rider
+_ReSharper*/
+*.DotSettings.user
+
+## Test results
+[Tt]est[Rr]esult*/
+*.VisualState.xml
