@@ -77,6 +77,18 @@ Namespace My
                 Me("FilePosition") = value
             End Set
         End Property
+        
+        <Global.System.Configuration.UserScopedSettingAttribute(),  _
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.Configuration.DefaultSettingValueAttribute("")>  _
+        Public Property DatabaseConnectionString() As String
+            Get
+                Return CType(Me("DatabaseConnectionString"),String)
+            End Get
+            Set
+                Me("DatabaseConnectionString") = value
+            End Set
+        End Property
     End Class
 End Namespace
 

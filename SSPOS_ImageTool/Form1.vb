@@ -17,6 +17,7 @@ Imports Microsoft.Web.WebView2.WinForms
 Imports Magick
 Imports ImageMagick
 Imports System.Environment
+Imports System.Data
 Imports System.Data.SqlClient
 Imports System.Data.Linq.SqlClient
 Public Class Form1
@@ -74,7 +75,8 @@ Public Class Form1
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Try
 
-            conn_string = "Data Source=20.163.24.215,1433;Initial Catalog=POS;Persist Security Info=True;User ID=sa;Password=SSpos1321!"
+            conn_string = My.Settings.DatabaseConnectionString.Trim()
+            RefreshDatabaseConnectionStatus()
 
             ' Check if the directory exists
             Dim folderPath As String = GetFolderPath(SpecialFolder.MyPictures) & "\ShoppingCart\"
@@ -206,10 +208,9 @@ Public Class Form1
 
 
                 Else
-                    'txtBarcodelookup.Text = "ITEM NOT FOUND"
                     PictureBox2.ImageLocation = ""
+                    txtMessage.Text = "Item not found."
                     txtBarcodelookup.SelectAll()
-                    'txtDescription.Text = String.Empty
                     txtBarcodelookup.Focus()
                     CircularProgress1.Hide()
                     CircularProgress2.Hide()
@@ -658,6 +659,47 @@ Public Class Form1
     Private Sub cmdFilePosition_Click(sender As Object, e As EventArgs) Handles cmdFilePosition.Click
         My.Settings.FilePosition = txtPOSSelectFile.Text
         My.Settings.Save()
+    End Sub
+
+    Private Shared Sub ResetSqlConnection()
+        If sql_conn IsNot Nothing Then
+            Try
+                If sql_conn.State = ConnectionState.Open Then
+                    sql_conn.Close()
+                End If
+            Catch
+            End Try
+            sql_conn.Dispose()
+            sql_conn = Nothing
+        End If
+    End Sub
+
+    Private Sub RefreshDatabaseConnectionStatus()
+        Dim s = My.Settings.DatabaseConnectionString.Trim()
+        If s.Length = 0 Then
+            lblDatabaseStatus.Text = "Not configured."
+            Return
+        End If
+        Try
+            Dim b As New SqlConnectionStringBuilder(s)
+            Dim auth As String = If(b.IntegratedSecurity, "Windows authentication", "SQL Server authentication")
+            lblDatabaseStatus.Text = "Server: " & b.DataSource & "   Database: " & b.InitialCatalog & "   (" & auth & ")"
+        Catch
+            lblDatabaseStatus.Text = "Connection is saved but could not be summarized."
+        End Try
+    End Sub
+
+    Private Sub cmdConfigureDatabaseConnection_Click(sender As Object, e As EventArgs) Handles cmdConfigureDatabaseConnection.Click
+        Using dlg As New DatabaseConnectionForm()
+            dlg.ConnectionString = My.Settings.DatabaseConnectionString
+            If dlg.ShowDialog(Me) = DialogResult.OK Then
+                My.Settings.DatabaseConnectionString = dlg.ConnectionString
+                My.Settings.Save()
+                conn_string = My.Settings.DatabaseConnectionString.Trim()
+                ResetSqlConnection()
+                RefreshDatabaseConnectionStatus()
+            End If
+        End Using
     End Sub
 
 

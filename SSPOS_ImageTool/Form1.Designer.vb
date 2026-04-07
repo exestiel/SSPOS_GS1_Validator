@@ -27,6 +27,8 @@ Partial Class Form1
         Me.TabControl3 = New System.Windows.Forms.TabControl()
         Me.TabPage5 = New System.Windows.Forms.TabPage()
         Me.SplitContainer1 = New System.Windows.Forms.SplitContainer()
+        Me.Label1 = New System.Windows.Forms.Label()
+        Me.chkUseitemDesc = New DevExpress.XtraEditors.ToggleSwitch()
         Me.CircularProgress1 = New DevExpress.XtraWaitForm.ProgressPanel()
         Me.cmdeDeleteImage = New System.Windows.Forms.Button()
         Me.PictureBox2 = New System.Windows.Forms.PictureBox()
@@ -51,6 +53,10 @@ Partial Class Form1
         Me.cmdWebViewtoJPG = New System.Windows.Forms.Button()
         Me.cmdSearchGoogle = New System.Windows.Forms.Button()
         Me.TabPage1 = New System.Windows.Forms.TabPage()
+        Me.GroupBox2 = New System.Windows.Forms.GroupBox()
+        Me.cmdConfigureDatabaseConnection = New System.Windows.Forms.Button()
+        Me.lblDatabaseStatus = New System.Windows.Forms.Label()
+        Me.lblDatabaseConnection = New System.Windows.Forms.Label()
         Me.GroupBox1 = New System.Windows.Forms.GroupBox()
         Me.cmdFilePosition = New System.Windows.Forms.Button()
         Me.txtPOSSelectFile = New System.Windows.Forms.TextBox()
@@ -60,8 +66,6 @@ Partial Class Form1
         Me.txtNamePosition = New System.Windows.Forms.TextBox()
         Me.Label2 = New System.Windows.Forms.Label()
         Me.OpenFileDialog1 = New System.Windows.Forms.OpenFileDialog()
-        Me.chkUseitemDesc = New DevExpress.XtraEditors.ToggleSwitch()
-        Me.Label1 = New System.Windows.Forms.Label()
         Me.TabControl1.SuspendLayout()
         Me.TabPage2.SuspendLayout()
         Me.TabControl3.SuspendLayout()
@@ -70,6 +74,7 @@ Partial Class Form1
         Me.SplitContainer1.Panel1.SuspendLayout()
         Me.SplitContainer1.Panel2.SuspendLayout()
         Me.SplitContainer1.SuspendLayout()
+        CType(Me.chkUseitemDesc.Properties, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.PictureBox2, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.FlowLayoutPanel1.SuspendLayout()
         Me.TabControl2.SuspendLayout()
@@ -79,9 +84,9 @@ Partial Class Form1
         CType(Me.WebView22, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.Panel5.SuspendLayout()
         Me.TabPage1.SuspendLayout()
+        Me.GroupBox2.SuspendLayout()
         Me.GroupBox1.SuspendLayout()
         CType(Me.ToggleSwitch1.Properties, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.chkUseitemDesc.Properties, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()
         '
         'TabControl1
@@ -153,6 +158,24 @@ Partial Class Form1
         Me.SplitContainer1.Size = New System.Drawing.Size(1610, 938)
         Me.SplitContainer1.SplitterDistance = 622
         Me.SplitContainer1.TabIndex = 27
+        '
+        'Label1
+        '
+        Me.Label1.AutoSize = True
+        Me.Label1.Location = New System.Drawing.Point(414, 16)
+        Me.Label1.Name = "Label1"
+        Me.Label1.Size = New System.Drawing.Size(83, 13)
+        Me.Label1.TabIndex = 32
+        Me.Label1.Text = "Item Description"
+        '
+        'chkUseitemDesc
+        '
+        Me.chkUseitemDesc.Location = New System.Drawing.Point(514, 14)
+        Me.chkUseitemDesc.Name = "chkUseitemDesc"
+        Me.chkUseitemDesc.Properties.OffText = "Off"
+        Me.chkUseitemDesc.Properties.OnText = "On"
+        Me.chkUseitemDesc.Size = New System.Drawing.Size(95, 18)
+        Me.chkUseitemDesc.TabIndex = 31
         '
         'CircularProgress1
         '
@@ -299,11 +322,11 @@ Partial Class Form1
         '
         'txtMessage2
         '
-        Me.txtMessage2.Font = New System.Drawing.Font("Arial Narrow", 11.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.txtMessage2.Font = New System.Drawing.Font("Microsoft Sans Serif", 11.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.txtMessage2.Location = New System.Drawing.Point(117, 0)
         Me.txtMessage2.Name = "txtMessage2"
         Me.txtMessage2.ReadOnly = True
-        Me.txtMessage2.Size = New System.Drawing.Size(265, 25)
+        Me.txtMessage2.Size = New System.Drawing.Size(265, 24)
         Me.txtMessage2.TabIndex = 15
         '
         'btnGoogleGet
@@ -403,6 +426,7 @@ Partial Class Form1
         '
         'TabPage1
         '
+        Me.TabPage1.Controls.Add(Me.GroupBox2)
         Me.TabPage1.Controls.Add(Me.GroupBox1)
         Me.TabPage1.Location = New System.Drawing.Point(4, 22)
         Me.TabPage1.Name = "TabPage1"
@@ -411,6 +435,47 @@ Partial Class Form1
         Me.TabPage1.TabIndex = 0
         Me.TabPage1.Text = "Settings"
         Me.TabPage1.UseVisualStyleBackColor = True
+        '
+        'GroupBox2
+        '
+        Me.GroupBox2.Controls.Add(Me.cmdConfigureDatabaseConnection)
+        Me.GroupBox2.Controls.Add(Me.lblDatabaseStatus)
+        Me.GroupBox2.Controls.Add(Me.lblDatabaseConnection)
+        Me.GroupBox2.Location = New System.Drawing.Point(6, 339)
+        Me.GroupBox2.Name = "GroupBox2"
+        Me.GroupBox2.Size = New System.Drawing.Size(900, 110)
+        Me.GroupBox2.TabIndex = 7
+        Me.GroupBox2.TabStop = False
+        Me.GroupBox2.Text = "Database (POS)"
+        '
+        'cmdConfigureDatabaseConnection
+        '
+        Me.cmdConfigureDatabaseConnection.Location = New System.Drawing.Point(16, 72)
+        Me.cmdConfigureDatabaseConnection.Name = "cmdConfigureDatabaseConnection"
+        Me.cmdConfigureDatabaseConnection.Size = New System.Drawing.Size(180, 24)
+        Me.cmdConfigureDatabaseConnection.TabIndex = 2
+        Me.cmdConfigureDatabaseConnection.Text = "Configure database connection..."
+        Me.cmdConfigureDatabaseConnection.UseVisualStyleBackColor = True
+        '
+        'lblDatabaseStatus
+        '
+        Me.lblDatabaseStatus.Anchor = CType(((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left) _
+            Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.lblDatabaseStatus.AutoEllipsis = True
+        Me.lblDatabaseStatus.Location = New System.Drawing.Point(16, 44)
+        Me.lblDatabaseStatus.Name = "lblDatabaseStatus"
+        Me.lblDatabaseStatus.Size = New System.Drawing.Size(860, 20)
+        Me.lblDatabaseStatus.TabIndex = 1
+        Me.lblDatabaseStatus.Text = "Not configured."
+        '
+        'lblDatabaseConnection
+        '
+        Me.lblDatabaseConnection.AutoSize = True
+        Me.lblDatabaseConnection.Location = New System.Drawing.Point(16, 24)
+        Me.lblDatabaseConnection.Name = "lblDatabaseConnection"
+        Me.lblDatabaseConnection.Size = New System.Drawing.Size(218, 13)
+        Me.lblDatabaseConnection.TabIndex = 0
+        Me.lblDatabaseConnection.Text = "POS database (saved for this Windows user)"
         '
         'GroupBox1
         '
@@ -491,24 +556,6 @@ Partial Class Form1
         '
         Me.OpenFileDialog1.FileName = "OpenFileDialog1"
         '
-        'chkUseitemDesc
-        '
-        Me.chkUseitemDesc.Location = New System.Drawing.Point(514, 14)
-        Me.chkUseitemDesc.Name = "chkUseitemDesc"
-        Me.chkUseitemDesc.Properties.OffText = "Off"
-        Me.chkUseitemDesc.Properties.OnText = "On"
-        Me.chkUseitemDesc.Size = New System.Drawing.Size(95, 18)
-        Me.chkUseitemDesc.TabIndex = 31
-        '
-        'Label1
-        '
-        Me.Label1.AutoSize = True
-        Me.Label1.Location = New System.Drawing.Point(414, 16)
-        Me.Label1.Name = "Label1"
-        Me.Label1.Size = New System.Drawing.Size(83, 13)
-        Me.Label1.TabIndex = 32
-        Me.Label1.Text = "Item Description"
-        '
         'Form1
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
@@ -530,6 +577,7 @@ Partial Class Form1
         Me.SplitContainer1.Panel2.ResumeLayout(False)
         CType(Me.SplitContainer1, System.ComponentModel.ISupportInitialize).EndInit()
         Me.SplitContainer1.ResumeLayout(False)
+        CType(Me.chkUseitemDesc.Properties, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.PictureBox2, System.ComponentModel.ISupportInitialize).EndInit()
         Me.FlowLayoutPanel1.ResumeLayout(False)
         Me.TabControl2.ResumeLayout(False)
@@ -541,10 +589,11 @@ Partial Class Form1
         CType(Me.WebView22, System.ComponentModel.ISupportInitialize).EndInit()
         Me.Panel5.ResumeLayout(False)
         Me.TabPage1.ResumeLayout(False)
+        Me.GroupBox2.ResumeLayout(False)
+        Me.GroupBox2.PerformLayout()
         Me.GroupBox1.ResumeLayout(False)
         Me.GroupBox1.PerformLayout()
         CType(Me.ToggleSwitch1.Properties, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.chkUseitemDesc.Properties, System.ComponentModel.ISupportInitialize).EndInit()
         Me.ResumeLayout(False)
 
     End Sub
@@ -571,6 +620,10 @@ Partial Class Form1
     Friend WithEvents TabPage5 As TabPage
     Friend WithEvents SplitContainer1 As SplitContainer
     Friend WithEvents OpenFileDialog1 As OpenFileDialog
+    Friend WithEvents GroupBox2 As GroupBox
+    Friend WithEvents cmdConfigureDatabaseConnection As Button
+    Friend WithEvents lblDatabaseStatus As Label
+    Friend WithEvents lblDatabaseConnection As Label
     Friend WithEvents GroupBox1 As GroupBox
     Friend WithEvents cmdNamePosition As Button
     Friend WithEvents txtNamePosition As TextBox
