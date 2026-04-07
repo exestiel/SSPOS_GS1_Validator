@@ -20,9 +20,12 @@ Imports System.Environment
 Imports System.Data
 Imports System.Data.SqlClient
 Imports System.Data.Linq.SqlClient
+Imports System.Threading.Tasks
 Public Class Form1
     Private Shared conn_string As String
     Private Shared sql_conn As SqlConnection
+
+    Private googlePickPreviewLoadCts As CancellationTokenSource
 
     Private Declare Function GetAsyncKeyState Lib "user32" (ByVal vkey As Long) As Integer
 
@@ -78,15 +81,9 @@ Public Class Form1
             conn_string = My.Settings.DatabaseConnectionString.Trim()
             RefreshDatabaseConnectionStatus()
 
-            ' Check if the directory exists
-            Dim folderPath As String = GetFolderPath(SpecialFolder.MyPictures) & "\ShoppingCart\"
-            If Not Directory.Exists(folderPath) Then
-                ' If it doesn't, create it
-                Directory.CreateDirectory(folderPath)
-                'Console.WriteLine("Folder created: " & folderPath)
-                'Else
-                '    Console.WriteLine("Folder already exists: " & folderPath)
-            End If
+            txtProductImageFolder.Text = My.Settings.ProductImageFolder
+            RefreshProductImageFolderStatus()
+            EnsureProductImageFolderExists()
 
             'folderPath = GetFolderPath(SpecialFolder.MyPictures) & "\ShoppingCart_New\"
             'If Not Directory.Exists(folderPath) Then
@@ -120,11 +117,9 @@ Public Class Form1
 
             'create the folder if they dont exist
 
-            'first check to see if we have this picture already in the folder
-            Dim folderPath As String = My.Computer.FileSystem.SpecialDirectories.MyPictures & "\ShoppingCart\"
-            'now refresh the image and load it here
-            If System.IO.File.Exists(folderPath & txtBarcodelookup.Text & ".jpeg") Then
-                PictureBox2.ImageLocation = folderPath & txtBarcodelookup.Text & ".jpeg"
+            Dim path = GetProductImageFilePath(txtBarcodelookup.Text.Trim())
+            If System.IO.File.Exists(path) Then
+                PictureBox2.ImageLocation = path
                 PictureBox2.SizeMode = PictureBoxSizeMode.Zoom
                 PictureBox2.Refresh()
                 'Timer1.Stop()
@@ -177,7 +172,7 @@ Public Class Form1
 
 
 
-            Catch ex As Exception
+        Catch ex As Exception
             MessageBox.Show(ex.Message)
         End Try
     End Sub
@@ -357,9 +352,7 @@ Public Class Form1
 
             'delete the old image first
             'delete the image and start the timer
-            Dim folderPath As String = My.Computer.FileSystem.SpecialDirectories.MyPictures & "\ShoppingCart\"
-            Dim FileToShoppingCart As String = folderPath & txtBarcodelookup.Text & ".jpeg"
-            'pView.ImageLocation = ""
+            Dim FileToShoppingCart As String = GetProductImageFilePath(txtBarcodelookup.Text.Trim())
             If System.IO.File.Exists(FileToShoppingCart) Then
                 My.Computer.FileSystem.DeleteFile(FileToShoppingCart)
             End If
@@ -374,7 +367,7 @@ Public Class Form1
             'Dim picBox = DirectCast(c, PictureBox)
             Dim tClient As WebClient = New WebClient
             Dim tImage As Bitmap = Bitmap.FromStream(New MemoryStream(tClient.DownloadData(pnl.Tag.ToString())))
-            Dim folderPath_Camera As String = My.Computer.FileSystem.SpecialDirectories.MyPictures & "\ShoppingCart\" & txtBarcodelookup.Text.Trim() & ".jpeg"
+            Dim folderPath_Camera As String = GetProductImageFilePath(txtBarcodelookup.Text.Trim())
 
             tImage.Save(folderPath_Camera, System.Drawing.Imaging.ImageFormat.Jpeg)
 
@@ -720,17 +713,166 @@ Public Class Form1
         End Using
     End Sub
 
+    ''' <summary>Resolved folder; default My Pictures\ShoppingCart when setting is empty.</summary>
+    Private Function GetProductImageFolder() As String
+        Dim s = My.Settings.ProductImageFolder.Trim()
+        If s.Length = 0 Then
+            Return Path.Combine(My.Computer.FileSystem.SpecialDirectories.MyPictures, "ShoppingCart")
+        End If
+        Return Path.GetFullPath(s)
+    End Function
 
-
-
-
-
-
-
-
-    Private Sub wVBrowser_CoreWebView2InitializationCompleted(sender As Object, e As CoreWebView2InitializationCompletedEventArgs) Handles WebView22.CoreWebView2InitializationCompleted
-        AddHandler WebView22.CoreWebView2.NewWindowRequested, AddressOf CoreWebView2_NewWindowRequested
+    Private Sub EnsureProductImageFolderExists()
+        Try
+            Directory.CreateDirectory(GetProductImageFolder())
+        Catch
+        End Try
     End Sub
+
+    Private Function SanitizeUpcFileName(upc As String) As String
+        Dim invalid = Path.GetInvalidFileNameChars()
+        Dim s = upc.Trim()
+        For Each c In invalid
+            s = s.Replace(c, "_"c)
+        Next
+        Return s
+    End Function
+
+    Private Function GetProductImageFilePath(upc As String) As String
+        Return Path.Combine(GetProductImageFolder(), SanitizeUpcFileName(upc) & ".jpeg")
+    End Function
+
+    Private Sub RefreshProductImageFolderStatus()
+        lblProductImageFolderStatus.Text = "Saving to: " & GetProductImageFolder()
+    End Sub
+
+    Private Sub cmdBrowseProductImageFolder_Click(sender As Object, e As EventArgs) Handles cmdBrowseProductImageFolder.Click
+        Try
+            FolderBrowserDialogProductImage.SelectedPath = GetProductImageFolder()
+            If FolderBrowserDialogProductImage.ShowDialog(Me) = DialogResult.OK Then
+                txtProductImageFolder.Text = FolderBrowserDialogProductImage.SelectedPath
+            End If
+        Catch ex As Exception
+            MessageBox.Show(ex.Message, "Browse folder", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+        End Try
+    End Sub
+
+    Private Sub cmdSaveProductImageFolder_Click(sender As Object, e As EventArgs) Handles cmdSaveProductImageFolder.Click
+        My.Settings.ProductImageFolder = txtProductImageFolder.Text.Trim()
+        My.Settings.Save()
+        RefreshProductImageFolderStatus()
+        EnsureProductImageFolderExists()
+    End Sub
+
+
+
+
+
+
+
+
+
+    Private Async Sub WebView22_CoreWebView2InitializationCompleted(sender As Object, e As CoreWebView2InitializationCompletedEventArgs) Handles WebView22.CoreWebView2InitializationCompleted
+        If Not e.IsSuccess Then Return
+        Try
+            AddHandler WebView22.CoreWebView2.WebMessageReceived, AddressOf CoreWebView2_WebMessageReceived
+            AddHandler WebView22.CoreWebView2.NewWindowRequested, AddressOf CoreWebView2_NewWindowRequested
+            Dim js As String = "document.addEventListener('click',function(e){var t=e.target;if(!t||!t.tagName)return;if(t.tagName==='IMG'){var u=t.currentSrc||t.src;if(u){try{window.chrome.webview.postMessage(u);}catch(x){}}}},true);"
+            Await WebView22.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(js)
+        Catch ex As Exception
+            MessageBox.Show(ex.Message, "WebView2 setup", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+        End Try
+    End Sub
+
+    Private Sub CoreWebView2_WebMessageReceived(sender As Object, e As CoreWebView2WebMessageReceivedEventArgs)
+        Dim url As String = Nothing
+        Try
+            url = e.TryGetWebMessageAsString()
+        Catch
+            Return
+        End Try
+        If String.IsNullOrWhiteSpace(url) Then Return
+        BeginInvoke(Sub()
+                        txtGooglePickUrl.Text = url
+                        StartGooglePickPreviewLoad(url)
+                    End Sub)
+    End Sub
+
+    Private Sub StartGooglePickPreviewLoad(url As String)
+        If googlePickPreviewLoadCts IsNot Nothing Then
+            googlePickPreviewLoadCts.Cancel()
+            googlePickPreviewLoadCts.Dispose()
+        End If
+        googlePickPreviewLoadCts = New CancellationTokenSource()
+        Dim token = googlePickPreviewLoadCts.Token
+        Dim urlCopy = url
+        Task.Run(Sub()
+                     Try
+                         Using wc As New WebClient()
+                             wc.Headers.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+                             Dim bytes = wc.DownloadData(urlCopy)
+                             token.ThrowIfCancellationRequested()
+                             Using ms As New MemoryStream(bytes)
+                                 Using src = Image.FromStream(ms)
+                                     Dim bmp As New Bitmap(src)
+                                     BeginInvoke(Sub()
+                                                     If token.IsCancellationRequested Then
+                                                         bmp.Dispose()
+                                                         Return
+                                                     End If
+                                                     Dim oldImg = picGooglePickPreview.Image
+                                                     picGooglePickPreview.Image = bmp
+                                                     If oldImg IsNot Nothing Then oldImg.Dispose()
+                                                 End Sub)
+                                 End Using
+                             End Using
+                         End Using
+                     Catch
+                         BeginInvoke(Sub()
+                                         If Not token.IsCancellationRequested Then
+                                             Dim oldImg = picGooglePickPreview.Image
+                                             picGooglePickPreview.Image = Nothing
+                                             If oldImg IsNot Nothing Then oldImg.Dispose()
+                                         End If
+                                     End Sub)
+                     End Try
+                 End Sub)
+    End Sub
+
+    Private Sub cmdGooglePickConfirm_Click(sender As Object, e As EventArgs) Handles cmdGooglePickConfirm.Click
+        Try
+            If String.IsNullOrWhiteSpace(txtBarcodelookup.Text) Then
+                MessageBox.Show("Enter a barcode first.", "Confirm image", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Return
+            End If
+            Dim url = txtGooglePickUrl.Text.Trim()
+            If String.IsNullOrWhiteSpace(url) Then
+                MessageBox.Show("Click an image in Google to select it, or use Save from clipboard URL.", "Confirm image", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Return
+            End If
+            Dim dest = GetProductImageFilePath(txtBarcodelookup.Text.Trim())
+            SaveImageFromUrl(url, dest)
+            ShowCurrentLocalImage()
+            txtMessage.Text = "Image saved successfully."
+            txtBarcodelookup.SelectAll()
+            txtBarcodelookup.Focus()
+        Catch ex As Exception
+            MessageBox.Show(ex.Message, "Confirm image", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
+    End Sub
+
+    Private Sub cmdGooglePickClear_Click(sender As Object, e As EventArgs) Handles cmdGooglePickClear.Click
+        txtGooglePickUrl.Clear()
+        If googlePickPreviewLoadCts IsNot Nothing Then
+            googlePickPreviewLoadCts.Cancel()
+            googlePickPreviewLoadCts.Dispose()
+            googlePickPreviewLoadCts = Nothing
+        End If
+        Dim oldImg = picGooglePickPreview.Image
+        picGooglePickPreview.Image = Nothing
+        If oldImg IsNot Nothing Then oldImg.Dispose()
+    End Sub
+
     Private Sub CoreWebView2_NewWindowRequested(ByVal sender As Object, ByVal e As Microsoft.Web.WebView2.Core.CoreWebView2NewWindowRequestedEventArgs)
         e.Handled = True
     End Sub
@@ -873,7 +1015,7 @@ Public Class Form1
 
     Private Sub cmdWebViewtoJPG_Click(sender As Object, e As EventArgs) Handles cmdWebViewtoJPG.Click
         Try
-            Dim folderPath_Camera As String = My.Computer.FileSystem.SpecialDirectories.MyPictures & "\ShoppingCart\" & txtBarcodelookup.Text.Trim() & ".jpeg"
+            Dim folderPath_Camera As String = GetProductImageFilePath(txtBarcodelookup.Text.Trim())
 
             Dim path As String = Clipboard.GetText
             SaveImageFromUrl(path, folderPath_Camera)
@@ -902,10 +1044,9 @@ Public Class Form1
             'create the folder if they dont exist
 
             'first check to see if we have this picture already in the folder
-            Dim folderPath As String = My.Computer.FileSystem.SpecialDirectories.MyPictures & "\ShoppingCart\"
-            'now refresh the image and load it here
-            If System.IO.File.Exists(folderPath & txtBarcodelookup.Text & ".jpeg") Then
-                System.IO.File.Delete(folderPath & txtBarcodelookup.Text & ".jpeg")
+            Dim delPath = GetProductImageFilePath(txtBarcodelookup.Text.Trim())
+            If System.IO.File.Exists(delPath) Then
+                System.IO.File.Delete(delPath)
                 PictureBox2.ImageLocation = Nothing
                 ' PictureBox2.SizeMode = PictureBoxSizeMode.Zoom
                 PictureBox2.Refresh()

@@ -89,6 +89,18 @@ Namespace My
                 Me("DatabaseConnectionString") = value
             End Set
         End Property
+        
+        <Global.System.Configuration.UserScopedSettingAttribute(),  _
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.Configuration.DefaultSettingValueAttribute("")>  _
+        Public Property ProductImageFolder() As String
+            Get
+                Return CType(Me("ProductImageFolder"),String)
+            End Get
+            Set
+                Me("ProductImageFolder") = value
+            End Set
+        End Property
     End Class
 End Namespace
 

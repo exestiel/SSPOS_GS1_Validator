@@ -50,10 +50,23 @@ Partial Class Form1
         Me.Label5 = New System.Windows.Forms.Label()
         Me.Button3 = New System.Windows.Forms.Button()
         Me.WebView22 = New Microsoft.Web.WebView2.WinForms.WebView2()
+        Me.PanelGoogleImageStrip = New System.Windows.Forms.Panel()
+        Me.PanelGooglePickRight = New System.Windows.Forms.Panel()
+        Me.FlowLayoutPanelGooglePickButtons = New System.Windows.Forms.FlowLayoutPanel()
+        Me.cmdGooglePickClear = New System.Windows.Forms.Button()
+        Me.cmdGooglePickConfirm = New System.Windows.Forms.Button()
+        Me.txtGooglePickUrl = New System.Windows.Forms.TextBox()
+        Me.picGooglePickPreview = New System.Windows.Forms.PictureBox()
         Me.Panel5 = New System.Windows.Forms.Panel()
         Me.cmdWebViewtoJPG = New System.Windows.Forms.Button()
         Me.cmdSearchGoogle = New System.Windows.Forms.Button()
         Me.TabPage1 = New System.Windows.Forms.TabPage()
+        Me.GroupBox3 = New System.Windows.Forms.GroupBox()
+        Me.cmdSaveProductImageFolder = New System.Windows.Forms.Button()
+        Me.cmdBrowseProductImageFolder = New System.Windows.Forms.Button()
+        Me.txtProductImageFolder = New System.Windows.Forms.TextBox()
+        Me.lblProductImageFolderHeader = New System.Windows.Forms.Label()
+        Me.lblProductImageFolderStatus = New System.Windows.Forms.Label()
         Me.GroupBox2 = New System.Windows.Forms.GroupBox()
         Me.cmdConfigureDatabaseConnection = New System.Windows.Forms.Button()
         Me.lblDatabaseStatus = New System.Windows.Forms.Label()
@@ -67,6 +80,8 @@ Partial Class Form1
         Me.txtNamePosition = New System.Windows.Forms.TextBox()
         Me.Label2 = New System.Windows.Forms.Label()
         Me.OpenFileDialog1 = New System.Windows.Forms.OpenFileDialog()
+        Me.FolderBrowserDialogProductImage = New System.Windows.Forms.FolderBrowserDialog()
+        Me.ToolTip1 = New System.Windows.Forms.ToolTip()
         Me.TabControl1.SuspendLayout()
         Me.TabPage2.SuspendLayout()
         Me.TabControl3.SuspendLayout()
@@ -83,8 +98,13 @@ Partial Class Form1
         Me.FlowLayoutPanel2.SuspendLayout()
         Me.TabPage4.SuspendLayout()
         CType(Me.WebView22, System.ComponentModel.ISupportInitialize).BeginInit()
+        CType(Me.picGooglePickPreview, System.ComponentModel.ISupportInitialize).BeginInit()
+        Me.PanelGoogleImageStrip.SuspendLayout()
+        Me.PanelGooglePickRight.SuspendLayout()
+        Me.FlowLayoutPanelGooglePickButtons.SuspendLayout()
         Me.Panel5.SuspendLayout()
         Me.TabPage1.SuspendLayout()
+        Me.GroupBox3.SuspendLayout()
         Me.GroupBox2.SuspendLayout()
         Me.GroupBox1.SuspendLayout()
         CType(Me.ToggleSwitch1.Properties, System.ComponentModel.ISupportInitialize).BeginInit()
@@ -155,8 +175,9 @@ Partial Class Form1
         'SplitContainer1.Panel2
         '
         Me.SplitContainer1.Panel2.Controls.Add(Me.TabControl2)
-        Me.SplitContainer1.Panel2.Controls.Add(Me.WebView22)
         Me.SplitContainer1.Panel2.Controls.Add(Me.Panel5)
+        Me.SplitContainer1.Panel2.Controls.Add(Me.PanelGoogleImageStrip)
+        Me.SplitContainer1.Panel2.Controls.Add(Me.WebView22)
         Me.SplitContainer1.Size = New System.Drawing.Size(1610, 938)
         Me.SplitContainer1.SplitterDistance = 622
         Me.SplitContainer1.TabIndex = 27
@@ -395,6 +416,79 @@ Partial Class Form1
         Me.Button3.Text = "Search"
         Me.Button3.UseVisualStyleBackColor = True
         '
+        'PanelGoogleImageStrip
+        '
+        Me.PanelGoogleImageStrip.Controls.Add(Me.picGooglePickPreview)
+        Me.PanelGoogleImageStrip.Controls.Add(Me.PanelGooglePickRight)
+        Me.PanelGoogleImageStrip.Dock = System.Windows.Forms.DockStyle.Top
+        Me.PanelGoogleImageStrip.Location = New System.Drawing.Point(0, 0)
+        Me.PanelGoogleImageStrip.Name = "PanelGoogleImageStrip"
+        Me.PanelGoogleImageStrip.Size = New System.Drawing.Size(984, 92)
+        Me.PanelGoogleImageStrip.TabIndex = 28
+        '
+        'PanelGooglePickRight
+        '
+        Me.PanelGooglePickRight.Controls.Add(Me.FlowLayoutPanelGooglePickButtons)
+        Me.PanelGooglePickRight.Controls.Add(Me.txtGooglePickUrl)
+        Me.PanelGooglePickRight.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.PanelGooglePickRight.Location = New System.Drawing.Point(88, 0)
+        Me.PanelGooglePickRight.Name = "PanelGooglePickRight"
+        Me.PanelGooglePickRight.Padding = New System.Windows.Forms.Padding(0, 8, 8, 0)
+        Me.PanelGooglePickRight.Size = New System.Drawing.Size(896, 92)
+        Me.PanelGooglePickRight.TabIndex = 1
+        '
+        'FlowLayoutPanelGooglePickButtons
+        '
+        Me.FlowLayoutPanelGooglePickButtons.Controls.Add(Me.cmdGooglePickConfirm)
+        Me.FlowLayoutPanelGooglePickButtons.Controls.Add(Me.cmdGooglePickClear)
+        Me.FlowLayoutPanelGooglePickButtons.Dock = System.Windows.Forms.DockStyle.Bottom
+        Me.FlowLayoutPanelGooglePickButtons.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft
+        Me.FlowLayoutPanelGooglePickButtons.Location = New System.Drawing.Point(0, 56)
+        Me.FlowLayoutPanelGooglePickButtons.Name = "FlowLayoutPanelGooglePickButtons"
+        Me.FlowLayoutPanelGooglePickButtons.Padding = New System.Windows.Forms.Padding(0, 4, 0, 0)
+        Me.FlowLayoutPanelGooglePickButtons.Size = New System.Drawing.Size(888, 36)
+        Me.FlowLayoutPanelGooglePickButtons.TabIndex = 1
+        '
+        'cmdGooglePickClear
+        '
+        Me.cmdGooglePickClear.AutoSize = True
+        Me.cmdGooglePickClear.Location = New System.Drawing.Point(247, 3)
+        Me.cmdGooglePickClear.Name = "cmdGooglePickClear"
+        Me.cmdGooglePickClear.Size = New System.Drawing.Size(90, 30)
+        Me.cmdGooglePickClear.TabIndex = 1
+        Me.cmdGooglePickClear.Text = "Clear"
+        Me.cmdGooglePickClear.UseVisualStyleBackColor = True
+        '
+        'cmdGooglePickConfirm
+        '
+        Me.cmdGooglePickConfirm.AutoSize = True
+        Me.cmdGooglePickConfirm.Location = New System.Drawing.Point(127, 3)
+        Me.cmdGooglePickConfirm.Name = "cmdGooglePickConfirm"
+        Me.cmdGooglePickConfirm.Size = New System.Drawing.Size(114, 30)
+        Me.cmdGooglePickConfirm.TabIndex = 0
+        Me.cmdGooglePickConfirm.Text = "Confirm image"
+        Me.cmdGooglePickConfirm.UseVisualStyleBackColor = True
+        '
+        'txtGooglePickUrl
+        '
+        Me.txtGooglePickUrl.Dock = System.Windows.Forms.DockStyle.Top
+        Me.txtGooglePickUrl.Location = New System.Drawing.Point(0, 8)
+        Me.txtGooglePickUrl.Name = "txtGooglePickUrl"
+        Me.txtGooglePickUrl.ReadOnly = True
+        Me.txtGooglePickUrl.Size = New System.Drawing.Size(888, 20)
+        Me.txtGooglePickUrl.TabIndex = 0
+        '
+        'picGooglePickPreview
+        '
+        Me.picGooglePickPreview.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
+        Me.picGooglePickPreview.Dock = System.Windows.Forms.DockStyle.Left
+        Me.picGooglePickPreview.Location = New System.Drawing.Point(0, 0)
+        Me.picGooglePickPreview.Name = "picGooglePickPreview"
+        Me.picGooglePickPreview.Size = New System.Drawing.Size(88, 92)
+        Me.picGooglePickPreview.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom
+        Me.picGooglePickPreview.TabIndex = 0
+        Me.picGooglePickPreview.TabStop = False
+        '
         'WebView22
         '
         Me.WebView22.AllowExternalDrop = True
@@ -421,12 +515,13 @@ Partial Class Form1
         'cmdWebViewtoJPG
         '
         Me.cmdWebViewtoJPG.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
-        Me.cmdWebViewtoJPG.Location = New System.Drawing.Point(851, 6)
+        Me.cmdWebViewtoJPG.Location = New System.Drawing.Point(800, 6)
         Me.cmdWebViewtoJPG.Name = "cmdWebViewtoJPG"
-        Me.cmdWebViewtoJPG.Size = New System.Drawing.Size(123, 31)
+        Me.cmdWebViewtoJPG.Size = New System.Drawing.Size(168, 31)
         Me.cmdWebViewtoJPG.TabIndex = 2
-        Me.cmdWebViewtoJPG.Text = "WEBView To JPEG"
+        Me.cmdWebViewtoJPG.Text = "Save from clipboard URL"
         Me.cmdWebViewtoJPG.UseVisualStyleBackColor = True
+        Me.ToolTip1.SetToolTip(Me.cmdWebViewtoJPG, "Right-click an image in Google, choose Copy image address, then click here.")
         '
         'cmdSearchGoogle
         '
@@ -439,6 +534,7 @@ Partial Class Form1
         '
         'TabPage1
         '
+        Me.TabPage1.Controls.Add(Me.GroupBox3)
         Me.TabPage1.Controls.Add(Me.GroupBox2)
         Me.TabPage1.Controls.Add(Me.GroupBox1)
         Me.TabPage1.Location = New System.Drawing.Point(4, 22)
@@ -448,6 +544,67 @@ Partial Class Form1
         Me.TabPage1.TabIndex = 0
         Me.TabPage1.Text = "Settings"
         Me.TabPage1.UseVisualStyleBackColor = True
+        '
+        'GroupBox3
+        '
+        Me.GroupBox3.Controls.Add(Me.cmdSaveProductImageFolder)
+        Me.GroupBox3.Controls.Add(Me.cmdBrowseProductImageFolder)
+        Me.GroupBox3.Controls.Add(Me.txtProductImageFolder)
+        Me.GroupBox3.Controls.Add(Me.lblProductImageFolderHeader)
+        Me.GroupBox3.Controls.Add(Me.lblProductImageFolderStatus)
+        Me.GroupBox3.Location = New System.Drawing.Point(6, 455)
+        Me.GroupBox3.Name = "GroupBox3"
+        Me.GroupBox3.Size = New System.Drawing.Size(900, 128)
+        Me.GroupBox3.TabIndex = 8
+        Me.GroupBox3.TabStop = False
+        Me.GroupBox3.Text = "Product images folder"
+        '
+        'cmdSaveProductImageFolder
+        '
+        Me.cmdSaveProductImageFolder.Location = New System.Drawing.Point(768, 42)
+        Me.cmdSaveProductImageFolder.Name = "cmdSaveProductImageFolder"
+        Me.cmdSaveProductImageFolder.Size = New System.Drawing.Size(120, 24)
+        Me.cmdSaveProductImageFolder.TabIndex = 4
+        Me.cmdSaveProductImageFolder.Text = "Save folder"
+        Me.cmdSaveProductImageFolder.UseVisualStyleBackColor = True
+        '
+        'cmdBrowseProductImageFolder
+        '
+        Me.cmdBrowseProductImageFolder.Location = New System.Drawing.Point(727, 42)
+        Me.cmdBrowseProductImageFolder.Name = "cmdBrowseProductImageFolder"
+        Me.cmdBrowseProductImageFolder.Size = New System.Drawing.Size(35, 24)
+        Me.cmdBrowseProductImageFolder.TabIndex = 3
+        Me.cmdBrowseProductImageFolder.Text = "..."
+        Me.cmdBrowseProductImageFolder.UseVisualStyleBackColor = True
+        '
+        'txtProductImageFolder
+        '
+        Me.txtProductImageFolder.Anchor = CType(((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left) _
+            Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.txtProductImageFolder.Location = New System.Drawing.Point(16, 44)
+        Me.txtProductImageFolder.Name = "txtProductImageFolder"
+        Me.txtProductImageFolder.Size = New System.Drawing.Size(705, 20)
+        Me.txtProductImageFolder.TabIndex = 2
+        '
+        'lblProductImageFolderHeader
+        '
+        Me.lblProductImageFolderHeader.AutoSize = True
+        Me.lblProductImageFolderHeader.Location = New System.Drawing.Point(16, 24)
+        Me.lblProductImageFolderHeader.Name = "lblProductImageFolderHeader"
+        Me.lblProductImageFolderHeader.Size = New System.Drawing.Size(268, 13)
+        Me.lblProductImageFolderHeader.TabIndex = 1
+        Me.lblProductImageFolderHeader.Text = "Folder for product images (files saved as UPC.jpeg)"
+        '
+        'lblProductImageFolderStatus
+        '
+        Me.lblProductImageFolderStatus.Anchor = CType(((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left) _
+            Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.lblProductImageFolderStatus.AutoEllipsis = True
+        Me.lblProductImageFolderStatus.Location = New System.Drawing.Point(16, 76)
+        Me.lblProductImageFolderStatus.Name = "lblProductImageFolderStatus"
+        Me.lblProductImageFolderStatus.Size = New System.Drawing.Size(872, 40)
+        Me.lblProductImageFolderStatus.TabIndex = 0
+        Me.lblProductImageFolderStatus.Text = "Default: My Pictures\ShoppingCart"
         '
         'GroupBox2
         '
@@ -600,8 +757,15 @@ Partial Class Form1
         Me.TabPage4.ResumeLayout(False)
         Me.TabPage4.PerformLayout()
         CType(Me.WebView22, System.ComponentModel.ISupportInitialize).EndInit()
+        CType(Me.picGooglePickPreview, System.ComponentModel.ISupportInitialize).EndInit()
         Me.Panel5.ResumeLayout(False)
+        Me.PanelGoogleImageStrip.ResumeLayout(False)
+        Me.PanelGooglePickRight.ResumeLayout(False)
+        Me.FlowLayoutPanelGooglePickButtons.ResumeLayout(False)
+        Me.FlowLayoutPanelGooglePickButtons.PerformLayout()
         Me.TabPage1.ResumeLayout(False)
+        Me.GroupBox3.ResumeLayout(False)
+        Me.GroupBox3.PerformLayout()
         Me.GroupBox2.ResumeLayout(False)
         Me.GroupBox2.PerformLayout()
         Me.GroupBox1.ResumeLayout(False)
@@ -634,6 +798,14 @@ Partial Class Form1
     Friend WithEvents TabPage5 As TabPage
     Friend WithEvents SplitContainer1 As SplitContainer
     Friend WithEvents OpenFileDialog1 As OpenFileDialog
+    Friend WithEvents FolderBrowserDialogProductImage As FolderBrowserDialog
+    Friend WithEvents ToolTip1 As ToolTip
+    Friend WithEvents GroupBox3 As GroupBox
+    Friend WithEvents cmdSaveProductImageFolder As Button
+    Friend WithEvents cmdBrowseProductImageFolder As Button
+    Friend WithEvents txtProductImageFolder As TextBox
+    Friend WithEvents lblProductImageFolderHeader As Label
+    Friend WithEvents lblProductImageFolderStatus As Label
     Friend WithEvents GroupBox2 As GroupBox
     Friend WithEvents cmdConfigureDatabaseConnection As Button
     Friend WithEvents lblDatabaseStatus As Label
@@ -647,6 +819,13 @@ Partial Class Form1
     Friend WithEvents txtPOSSelectFile As TextBox
     Friend WithEvents Label8 As Label
     Friend WithEvents WebView22 As Microsoft.Web.WebView2.WinForms.WebView2
+    Friend WithEvents PanelGoogleImageStrip As Panel
+    Friend WithEvents PanelGooglePickRight As Panel
+    Friend WithEvents FlowLayoutPanelGooglePickButtons As FlowLayoutPanel
+    Friend WithEvents cmdGooglePickClear As Button
+    Friend WithEvents cmdGooglePickConfirm As Button
+    Friend WithEvents txtGooglePickUrl As TextBox
+    Friend WithEvents picGooglePickPreview As PictureBox
     Friend WithEvents Panel5 As Panel
     Friend WithEvents cmdSearchGoogle As Button
     Friend WithEvents cmdWebViewtoJPG As Button
