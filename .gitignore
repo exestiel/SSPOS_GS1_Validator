@@ -42,3 +42,6 @@ _ReSharper*/
 ## Test results
 [Tt]est[Rr]esult*/
 *.VisualState.xml
+
+## Cursor plans
+.cursor/plans/*

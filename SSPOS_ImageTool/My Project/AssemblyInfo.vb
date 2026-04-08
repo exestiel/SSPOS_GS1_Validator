@@ -8,10 +8,10 @@ Imports System.Runtime.InteropServices
 
 ' Review the values of the assembly attributes
 
-<Assembly: AssemblyTitle("SSPOS_ImageTool")>
-<Assembly: AssemblyDescription("")>
+<Assembly: AssemblyTitle("ScanSoft POS Image Lookup")>
+<Assembly: AssemblyDescription("Barcode image lookup and product JPEG capture for ScanSoft POS.")>
 <Assembly: AssemblyCompany("")>
-<Assembly: AssemblyProduct("SSPOS_ImageTool")>
+<Assembly: AssemblyProduct("ScanSoft POS Image Lookup")>
 <Assembly: AssemblyCopyright("Copyright ©  2026")>
 <Assembly: AssemblyTrademark("")>
 
@@ -31,5 +31,5 @@ Imports System.Runtime.InteropServices
 ' by using the '*' as shown below:
 ' <Assembly: AssemblyVersion("1.0.*")>
 
-<Assembly: AssemblyVersion("1.0.0.0")>
-<Assembly: AssemblyFileVersion("1.0.0.0")>
+<Assembly: AssemblyVersion("2.0.0.0")>
+<Assembly: AssemblyFileVersion("2.0.0.0")>
