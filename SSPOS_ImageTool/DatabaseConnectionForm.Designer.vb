@@ -27,6 +27,7 @@ Partial Class DatabaseConnectionForm
         Me.txtUserId = New System.Windows.Forms.TextBox()
         Me.lblPassword = New System.Windows.Forms.Label()
         Me.txtPassword = New System.Windows.Forms.TextBox()
+        Me.btnTestConnection = New System.Windows.Forms.Button()
         Me.btnOK = New System.Windows.Forms.Button()
         Me.btnCancel = New System.Windows.Forms.Button()
         Me.SuspendLayout()
@@ -125,13 +126,23 @@ Partial Class DatabaseConnectionForm
         Me.txtPassword.TabIndex = 9
         Me.txtPassword.UseSystemPasswordChar = True
         '
+        'btnTestConnection
+        '
+        Me.btnTestConnection.Anchor = CType((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
+        Me.btnTestConnection.Location = New System.Drawing.Point(12, 242)
+        Me.btnTestConnection.Name = "btnTestConnection"
+        Me.btnTestConnection.Size = New System.Drawing.Size(120, 27)
+        Me.btnTestConnection.TabIndex = 10
+        Me.btnTestConnection.Text = "Test connection"
+        Me.btnTestConnection.UseVisualStyleBackColor = True
+        '
         'btnOK
         '
         Me.btnOK.Anchor = CType((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.btnOK.Location = New System.Drawing.Point(232, 242)
         Me.btnOK.Name = "btnOK"
         Me.btnOK.Size = New System.Drawing.Size(85, 27)
-        Me.btnOK.TabIndex = 10
+        Me.btnOK.TabIndex = 11
         Me.btnOK.Text = "OK"
         Me.btnOK.UseVisualStyleBackColor = True
         '
@@ -142,7 +153,7 @@ Partial Class DatabaseConnectionForm
         Me.btnCancel.Location = New System.Drawing.Point(323, 242)
         Me.btnCancel.Name = "btnCancel"
         Me.btnCancel.Size = New System.Drawing.Size(85, 27)
-        Me.btnCancel.TabIndex = 11
+        Me.btnCancel.TabIndex = 12
         Me.btnCancel.Text = "Cancel"
         Me.btnCancel.UseVisualStyleBackColor = True
         '
@@ -155,6 +166,7 @@ Partial Class DatabaseConnectionForm
         Me.ClientSize = New System.Drawing.Size(420, 281)
         Me.Controls.Add(Me.btnCancel)
         Me.Controls.Add(Me.btnOK)
+        Me.Controls.Add(Me.btnTestConnection)
         Me.Controls.Add(Me.txtPassword)
         Me.Controls.Add(Me.lblPassword)
         Me.Controls.Add(Me.txtUserId)
@@ -186,6 +198,7 @@ Partial Class DatabaseConnectionForm
     Friend WithEvents txtUserId As TextBox
     Friend WithEvents lblPassword As Label
     Friend WithEvents txtPassword As TextBox
+    Friend WithEvents btnTestConnection As Button
     Friend WithEvents btnOK As Button
     Friend WithEvents btnCancel As Button
 End Class
