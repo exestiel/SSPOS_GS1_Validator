@@ -1,4 +1,5 @@
 ﻿Imports System.Data.Common
+Imports System.Drawing.Drawing2D
 Imports System.IO
 Imports System.Net
 Imports System.Threading
@@ -14,7 +15,6 @@ Imports Microsoft.Web.WebView2.WinForms.WebView2
 Imports Microsoft.Web.WebView2.Core
 Imports Microsoft.Web.WebView2.WinForms
 
-Imports Magick
 Imports ImageMagick
 Imports System.Environment
 Imports System.Data
@@ -26,6 +26,23 @@ Public Class Form1
     Private Shared sql_conn As SqlConnection
 
     Private googlePickPreviewLoadCts As CancellationTokenSource
+
+    ' True after user search navigation so init does not NavigateToString(idle) over the real URL.
+    Private webViewSkipIdlePage As Boolean
+
+    Private Shared ReadOnly HttpBrowserUserAgent As String = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    Private Shared ReadOnly HttpBrowserReferer As String = "https://www.google.com/"
+    Private Shared ReadOnly HttpBrowserAccept As String = "image/avif,image/webp,image/apng,image/*,*/*;q=0.8"
+
+    ''' <summary>Downloads a URL with browser-like headers so image CDNs/stock hosts are less likely to return 403 than a bare WebClient.</summary>
+    Private Shared Function DownloadUrlBytesWithBrowserHeaders(url As String) As Byte()
+        Using wc As New WebClient()
+            wc.Headers.Set("User-Agent", HttpBrowserUserAgent)
+            wc.Headers.Set("Referer", HttpBrowserReferer)
+            wc.Headers.Set("Accept", HttpBrowserAccept)
+            Return wc.DownloadData(url)
+        End Using
+    End Function
 
     Private Declare Function GetAsyncKeyState Lib "user32" (ByVal vkey As Long) As Integer
 
@@ -95,8 +112,8 @@ Public Class Form1
             'End If
 
 
-            CircularProgress1.Hide()
-            CircularProgress2.Hide()
+            ProgressPanel3.Hide()
+            ProgressPanel3.Hide()
 
             'txtNamePosition.Text = My.Settings.NamePosition
             'txtPOSSelectFile.Text = My.Settings.FilePosition
@@ -106,10 +123,52 @@ Public Class Form1
             ProgressPanel3.Hide()
             'PictureBox1.AllowDrop = True
 
+            PaintSplitContainerDarkEdges()
+
         Catch ex As Exception
             MessageBox.Show(ex.Message)
         End Try
 
+    End Sub
+
+    Private splitOverlayPending As Boolean
+
+    Private Sub SplitContainer1_ChromePaint(sender As Object, e As PaintEventArgs) Handles SplitContainer1.Paint
+        ScheduleSplitContainerChromeOverlay()
+    End Sub
+
+    Private Sub SplitContainer1_ChromeResize(sender As Object, e As EventArgs) Handles SplitContainer1.Resize
+        ScheduleSplitContainerChromeOverlay()
+    End Sub
+
+    Private Sub ScheduleSplitContainerChromeOverlay()
+        If Not IsHandleCreated Then Return
+        If splitOverlayPending Then Return
+        splitOverlayPending = True
+        BeginInvoke(New MethodInvoker(Sub()
+                                          splitOverlayPending = False
+                                          PaintSplitContainerDarkEdges()
+                                      End Sub))
+    End Sub
+
+    Private Sub PaintSplitContainerDarkEdges()
+        If Not SplitContainer1.IsHandleCreated Then Return
+        Try
+            Using g = SplitContainer1.CreateGraphics()
+                g.SmoothingMode = SmoothingMode.None
+                g.PixelOffsetMode = PixelOffsetMode.Half
+                Dim cw = SplitContainer1.ClientSize.Width
+                Dim ch = SplitContainer1.ClientSize.Height
+                Dim t = Math.Max(6, Math.Min(12, CInt(Math.Round(SplitContainer1.DeviceDpi / 20.0))))
+                Dim c48 = Color.FromArgb(48, 48, 48)
+                Using b As New SolidBrush(c48)
+                    g.FillRectangle(b, 0, ch - t, cw, t)
+                    g.FillRectangle(b, 0, 0, t, ch)
+                    g.FillRectangle(b, cw - t, 0, t, ch)
+                End Using
+            End Using
+        Catch
+        End Try
     End Sub
 
     Private Sub ShowCurrentLocalImage()
@@ -119,9 +178,9 @@ Public Class Form1
 
             Dim path = GetProductImageFilePath(txtBarcodelookup.Text.Trim())
             If System.IO.File.Exists(path) Then
-                PictureBox2.ImageLocation = path
-                PictureBox2.SizeMode = PictureBoxSizeMode.Zoom
-                PictureBox2.Refresh()
+                picGooglePickPreview.ImageLocation = path
+                picGooglePickPreview.SizeMode = PictureBoxSizeMode.Zoom
+                picGooglePickPreview.Refresh()
                 'Timer1.Stop()
 
                 'If txtPackSku.Text = String.Empty Then
@@ -130,8 +189,8 @@ Public Class Form1
             Else
 
                 ''now keep checking for logitech picture
-                'CircularProgress1.Visible = True
-                'CircularProgress1.IsRunning = True
+                'ProgressPanel3.Visible = True
+                'ProgressPanel3.IsRunning = True
 
                 ''now check the logitech folder path for a new image
                 'Dim folderPath_Camera As String = My.Computer.FileSystem.SpecialDirectories.MyPictures & "\ShoppingCart_New\"
@@ -157,8 +216,8 @@ Public Class Form1
                 '    'Timer1.Stop()
 
 
-                '    'CircularProgress1.Visible = False
-                '    'CircularProgress1.IsRunning = False
+                '    'ProgressPanel3.Visible = False
+                '    'ProgressPanel3.IsRunning = False
 
                 '    'If txtPackSku.Text = String.Empty Then
                 '    '    txtPackSku.Focus()
@@ -184,7 +243,7 @@ Public Class Form1
 
     Private Sub cmdSearchBL_Click(sender As Object, e As EventArgs) Handles cmdSearchBL.Click
         Try
-            If FlowLayoutPanel1.Controls.Count > 0 Then
+            If FlowLayoutPanel2.Controls.Count > 0 Then
                 ClearControls()
             End If
 
@@ -199,26 +258,26 @@ Public Class Form1
                 Exit Sub
             End If
 
-            CircularProgress1.Show()
-            CircularProgress1.BringToFront()
+            ProgressPanel3.Show()
+            ProgressPanel3.BringToFront()
 
             Dim dt As DataTable = GetItem(txtBarcodelookup.Text.Trim)
             If dt.Rows.Count > 0 Then
-                PictureBox2.ImageLocation = ""
+                picGooglePickPreview.ImageLocation = ""
                 txtBarcodelookup.SelectAll()
                 txtBarcodelookup.Focus()
 
                 ShowCurrentLocalImage()
 
                 txtMessage.Text = "Item found — loading Google Images…"
-                CircularProgress1.Hide()
+                ProgressPanel3.Hide()
             Else
-                PictureBox2.ImageLocation = ""
+                picGooglePickPreview.ImageLocation = ""
                 txtMessage.Text = "Item not found."
                 txtBarcodelookup.SelectAll()
                 txtBarcodelookup.Focus()
-                CircularProgress1.Hide()
-                CircularProgress2.Hide()
+                ProgressPanel3.Hide()
+                ProgressPanel3.Hide()
                 Exit Sub
             End If
 
@@ -256,8 +315,8 @@ Public Class Form1
             'Dim resp As String
             'resp = System.Text.Encoding.UTF8.GetString(data.ToArray)
             'If resp.Contains(": []") Then
-            '    CircularProgress2.Hide()
-            '    TabControl3.SelectedIndex = 1
+            '    ProgressPanel3.Hide()
+            '    TabControl1.SelectedIndex = 1
             '    'Button2_Click(Nothing, Nothing)
             '    Exit Sub
             'End If
@@ -276,14 +335,14 @@ Public Class Form1
 
             '    Catch ex As Exception
             '        If value = 0 Then
-            '            TabControl3.SelectedIndex = 1
+            '            TabControl1.SelectedIndex = 1
             '            'Button2_Click(Nothing, Nothing)
             '            Exit Sub
             '            'txtMessage.Text = "No images found on WEB API"
-            '            'CircularProgress2.Show()
-            '            CircularProgress1.Hide()
-            '            CircularProgress2.Hide()
-            '            'For Each c As Control In FlowLayoutPanel1.Controls
+            '            'ProgressPanel3.Show()
+            '            ProgressPanel3.Hide()
+            '            ProgressPanel3.Hide()
+            '            'For Each c As Control In FlowLayoutPanel2.Controls
             '            '    If TypeOf (c) Is PictureBox Then
             '            '        Dim pi As PictureBox = c
             '            '        pi.Image = Nothing
@@ -294,13 +353,13 @@ Public Class Form1
             '        Exit For
             '    End Try
 
-            '    'CircularProgress2.Show()
-            '    CircularProgress1.Hide()
-            '    CircularProgress2.Hide()
+            '    'ProgressPanel3.Show()
+            '    ProgressPanel3.Hide()
+            '    ProgressPanel3.Hide()
 
             '    Dim tClient As WebClient = New WebClient
             '    Dim tImage As Bitmap = Bitmap.FromStream(New MemoryStream(tClient.DownloadData(url)))
-            '    CopyPicturebox(FlowLayoutPanel1, value, tImage, url)
+            '    CopyPicturebox(FlowLayoutPanel2, value, tImage, url)
             'Next
             'response.Close()
             'stream.Close()
@@ -308,20 +367,20 @@ Public Class Form1
             cmdSearchGoogle_Click(Nothing, Nothing)
 
         Catch ex As SqlException
-            CircularProgress1.Hide()
-            CircularProgress2.Hide()
+            ProgressPanel3.Hide()
+            ProgressPanel3.Hide()
             txtMessage.Text = "Could not connect to the database."
             NotifyDatabaseConfigurationNeeded("Unable to reach the database. Verify your SQL Server settings on the Settings tab." & vbCrLf & vbCrLf & ex.Message)
         Catch ex As Exception
-            CircularProgress1.Hide()
-            CircularProgress2.Hide()
+            ProgressPanel3.Hide()
+            ProgressPanel3.Hide()
             MessageBox.Show(ex.Message, "Barcode search", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
     End Sub
     Private Sub CopyPicturebox(ByVal controladd As FlowLayoutPanel, ByVal no As String, ByRef i As Bitmap, ByVal imgurl As String)
         Dim pnl As PictureBox = New PictureBox()
         'pnl.Location = New Point(x, y)
-        pnl.Size = FlowLayoutPanel1.Size 'i.Size
+        pnl.Size = controladd.Size
         pnl.Visible = True
         pnl.Name = "picbox" & no
         pnl.BorderStyle = BorderStyle.None
@@ -335,9 +394,9 @@ Public Class Form1
     Private Sub ClearControls()
         Try
 
-            For i As Integer = FlowLayoutPanel1.Controls.Count - 1 To 0 Step -1
-                If TypeOf FlowLayoutPanel1.Controls(i) Is PictureBox Then
-                    FlowLayoutPanel1.Controls.RemoveAt(i)
+            For i As Integer = FlowLayoutPanel2.Controls.Count - 1 To 0 Step -1
+                If TypeOf FlowLayoutPanel2.Controls(i) Is PictureBox Then
+                    FlowLayoutPanel2.Controls.RemoveAt(i)
                 End If
             Next
 
@@ -449,7 +508,7 @@ Public Class Form1
     '        txtBarcodelookup.Text = "Image created successfully"
     '        'txtBarcodelookup.SelectAll()
     '        'txtBarcodelookup.SelectAll()
-    '        TabControl3.SelectedIndex = 0
+    '        TabControl1.SelectedIndex = 0
     '        txtBarcodelookup.Focus()
     '        txtBarcodelookup.SelectAll()
     '    Catch ex As Exception
@@ -570,7 +629,7 @@ Public Class Form1
 
 
     '    'goback to main screen
-    '    TabControl3.SelectedIndex = 0
+    '    TabControl1.SelectedIndex = 0
     '    'MsgBox("Your Image Save Successfully", MsgBoxStyle.DefaultButton1, "Success")
     'End Sub
 
@@ -772,13 +831,20 @@ Public Class Form1
 
 
 
+    ''' <summary>Same RGB as WebView22 DefaultBackgroundColor (24,24,24); shown until the first Google search navigates away.</summary>
+    Private Const WebViewIdleHtml As String = "<!DOCTYPE html><html><head><meta charset=""utf-8""/><style>html,body{margin:0;height:100%;background:#181818;color:#b0b0b0;font:14px 'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;}</style></head><body>Enter a barcode and search to load Google Images.</body></html>"
+
     Private Async Sub WebView22_CoreWebView2InitializationCompleted(sender As Object, e As CoreWebView2InitializationCompletedEventArgs) Handles WebView22.CoreWebView2InitializationCompleted
         If Not e.IsSuccess Then Return
         Try
+            WebView22.DefaultBackgroundColor = Color.FromArgb(24, 24, 24)
             AddHandler WebView22.CoreWebView2.WebMessageReceived, AddressOf CoreWebView2_WebMessageReceived
             AddHandler WebView22.CoreWebView2.NewWindowRequested, AddressOf CoreWebView2_NewWindowRequested
-            Dim js As String = "document.addEventListener('click',function(e){var t=e.target;if(!t||!t.tagName)return;if(t.tagName==='IMG'){var u=t.currentSrc||t.src;if(u){try{window.chrome.webview.postMessage(u);}catch(x){}}}},true);"
+            Dim js As String = "document.addEventListener('click',function(e){var t=e.target;if(!t)return;var img=(t.tagName&&t.tagName.toUpperCase()==='IMG')?t:(t.closest?t.closest('img'):null);if(!img)return;var u=(img.currentSrc||img.src||'').trim();if(!u)return;var low=u.toLowerCase();if(low.indexOf('blob:')===0||low.indexOf('data:')===0)return;try{window.chrome.webview.postMessage(u);}catch(x){}},true);"
             Await WebView22.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(js)
+            If Not webViewSkipIdlePage Then
+                WebView22.CoreWebView2.NavigateToString(WebViewIdleHtml)
+            End If
         Catch ex As Exception
             MessageBox.Show(ex.Message, "WebView2 setup", MessageBoxButtons.OK, MessageBoxIcon.Warning)
         End Try
@@ -792,51 +858,78 @@ Public Class Form1
             Return
         End Try
         If String.IsNullOrWhiteSpace(url) Then Return
+        Dim u = url.Trim()
+        Dim ul = u.ToLowerInvariant()
+        If ul.StartsWith("blob:") OrElse ul.StartsWith("data:") Then Return
         BeginInvoke(Sub()
-                        txtGooglePickUrl.Text = url
-                        StartGooglePickPreviewLoad(url)
+                        txtGooglePickUrl.Text = u
+                        StartGooglePickPreviewLoad(u)
                     End Sub)
     End Sub
 
     Private Sub StartGooglePickPreviewLoad(url As String)
+        If String.IsNullOrWhiteSpace(url) Then Return
+        Dim ul = url.Trim().ToLowerInvariant()
+        If ul.StartsWith("blob:") OrElse ul.StartsWith("data:") Then Return
+
         If googlePickPreviewLoadCts IsNot Nothing Then
             googlePickPreviewLoadCts.Cancel()
             googlePickPreviewLoadCts.Dispose()
         End If
         googlePickPreviewLoadCts = New CancellationTokenSource()
         Dim token = googlePickPreviewLoadCts.Token
-        Dim urlCopy = url
+        Dim urlCopy = url.Trim()
         Task.Run(Sub()
                      Try
-                         Using wc As New WebClient()
-                             wc.Headers.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
-                             Dim bytes = wc.DownloadData(urlCopy)
-                             token.ThrowIfCancellationRequested()
-                             Using ms As New MemoryStream(bytes)
-                                 Using src = Image.FromStream(ms)
-                                     Dim bmp As New Bitmap(src)
-                                     BeginInvoke(Sub()
-                                                     If token.IsCancellationRequested Then
-                                                         bmp.Dispose()
-                                                         Return
-                                                     End If
-                                                     Dim oldImg = picGooglePickPreview.Image
-                                                     picGooglePickPreview.Image = bmp
-                                                     If oldImg IsNot Nothing Then oldImg.Dispose()
-                                                 End Sub)
+                         Dim bytes = DownloadUrlBytesWithBrowserHeaders(urlCopy)
+                         token.ThrowIfCancellationRequested()
+                         Dim bmp As Bitmap = Nothing
+                         Using mi As New MagickImage(bytes)
+                             mi.Format = MagickFormat.Png
+                             Using msPng As New MemoryStream()
+                                 mi.Write(msPng)
+                                 msPng.Position = 0
+                                 Using tmp As New Bitmap(msPng)
+                                     bmp = New Bitmap(tmp)
                                  End Using
                              End Using
                          End Using
+                         token.ThrowIfCancellationRequested()
+                         BeginInvoke(Sub()
+                                         If token.IsCancellationRequested Then
+                                             If bmp IsNot Nothing Then bmp.Dispose()
+                                             Return
+                                         End If
+                                         txtMessage.Text = ""
+                                         Dim oldImg = picGooglePickPreview.Image
+                                         picGooglePickPreview.Image = bmp
+                                         If oldImg IsNot Nothing Then oldImg.Dispose()
+                                     End Sub)
                      Catch
                          BeginInvoke(Sub()
                                          If Not token.IsCancellationRequested Then
                                              Dim oldImg = picGooglePickPreview.Image
                                              picGooglePickPreview.Image = Nothing
                                              If oldImg IsNot Nothing Then oldImg.Dispose()
+                                             txtMessage.Text = "Preview unavailable for this image. Try another result, or use Confirm if download still works."
                                          End If
                                      End Sub)
                      End Try
                  End Sub)
+    End Sub
+
+    ''' <summary>Clears WebView-picked URL, preview image, and any in-flight preview download.</summary>
+    Private Sub ClearGooglePickSelection()
+        txtGooglePickUrl.Clear()
+        If googlePickPreviewLoadCts IsNot Nothing Then
+            googlePickPreviewLoadCts.Cancel()
+            googlePickPreviewLoadCts.Dispose()
+            googlePickPreviewLoadCts = Nothing
+        End If
+        picGooglePickPreview.ImageLocation = Nothing
+        Dim oldImg = picGooglePickPreview.Image
+        picGooglePickPreview.Image = Nothing
+        If oldImg IsNot Nothing Then oldImg.Dispose()
     End Sub
 
     Private Sub cmdGooglePickConfirm_Click(sender As Object, e As EventArgs) Handles cmdGooglePickConfirm.Click
@@ -852,25 +945,24 @@ Public Class Form1
             End If
             Dim dest = GetProductImageFilePath(txtBarcodelookup.Text.Trim())
             SaveImageFromUrl(url, dest)
-            ShowCurrentLocalImage()
-            txtMessage.Text = "Image saved successfully."
-            txtBarcodelookup.SelectAll()
+            ClearGooglePickSelection()
+            txtBarcodelookup.Clear()
+            txtMessage.Clear()
             txtBarcodelookup.Focus()
+        Catch ex As WebException
+            Dim detail = ex.Message
+            Dim httpResp = TryCast(ex.Response, HttpWebResponse)
+            If httpResp IsNot Nothing AndAlso httpResp.StatusCode = HttpStatusCode.Forbidden Then
+                detail = "The image host blocked this download (403 Forbidden). Try another result from Google Images, or an image from a host that allows direct downloads."
+            End If
+            MessageBox.Show(detail, "Confirm image", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Catch ex As Exception
             MessageBox.Show(ex.Message, "Confirm image", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
     End Sub
 
     Private Sub cmdGooglePickClear_Click(sender As Object, e As EventArgs) Handles cmdGooglePickClear.Click
-        txtGooglePickUrl.Clear()
-        If googlePickPreviewLoadCts IsNot Nothing Then
-            googlePickPreviewLoadCts.Cancel()
-            googlePickPreviewLoadCts.Dispose()
-            googlePickPreviewLoadCts = Nothing
-        End If
-        Dim oldImg = picGooglePickPreview.Image
-        picGooglePickPreview.Image = Nothing
-        If oldImg IsNot Nothing Then oldImg.Dispose()
+        ClearGooglePickSelection()
     End Sub
 
     Private Sub CoreWebView2_NewWindowRequested(ByVal sender As Object, ByVal e As Microsoft.Web.WebView2.Core.CoreWebView2NewWindowRequestedEventArgs)
@@ -882,13 +974,11 @@ Public Class Form1
 
 
     Public Sub SaveImageFromUrl(url As String, savePath As String)
-        Using client As New WebClient()
-            Dim data As Byte() = client.DownloadData(url)
-            Using stream As New MemoryStream(data)
-                Using image As New MagickImage(stream)
-                    image.Format = MagickFormat.Jpeg
-                    image.Write(savePath)
-                End Using
+        Dim data As Byte() = DownloadUrlBytesWithBrowserHeaders(url)
+        Using stream As New MemoryStream(data)
+            Using image As New MagickImage(stream)
+                image.Format = MagickFormat.Jpeg
+                image.Write(savePath)
             End Using
         End Using
     End Sub
@@ -956,13 +1046,13 @@ Public Class Form1
         If ds.Tables(0).Rows.Count > 0 Then
 
             If IsDBNull(ds.Tables(0).Rows(0)(0)) Then
-                Return 0
+                Return String.Empty
             Else
-                Return ds.Tables(0).Rows(0)(0)
+                Return Convert.ToString(ds.Tables(0).Rows(0)(0))
             End If
 
         Else
-            Return 0
+            Return String.Empty
         End If
         ds.Dispose()
         If (SqlConn.State = ConnectionState.Open) Then
@@ -992,20 +1082,21 @@ Public Class Form1
         End If
     End Sub
 
-    Private Sub cmdSearchGoogle_Click(sender As Object, e As EventArgs) Handles cmdSearchGoogle.Click
+    Private Sub cmdSearchGoogle_Click(sender As Object, e As EventArgs)
         Try
-            'Clipboard.ContainsText()
-            'Clipboard.SetDataObject(txtBarcodelookup.Text, True, 10, 200)
-            'Clipboard.SetText(txtBarcodelookup.Text.Trim() & ".jpeg")
-
-            'navigate to the doordash site
+            webViewSkipIdlePage = True
 
             Dim StrSearch As String = txtBarcodelookup.Text.Trim()
             If chkUseitemDesc.IsOn Then
-                StrSearch = GetItemDes(txtBarcodelookup.Text.Trim())
+                StrSearch = Convert.ToString(GetItemDes(txtBarcodelookup.Text.Trim()))
             End If
-            Dim strurl As String
-            strurl = String.Format("http://images.google.com/images?q={0}&ndsp=15&start=0&filter=0&safe=moderate", StrSearch)
+            If String.IsNullOrWhiteSpace(StrSearch) Then
+                txtMessage.Text = "Nothing to search."
+                Return
+            End If
+
+            Dim encodedQ As String = Uri.EscapeDataString(StrSearch)
+            Dim strurl As String = String.Format("https://www.google.com/search?tbm=isch&q={0}&safe=moderate", encodedQ)
 
             WebView22.Source = New Uri(strurl)
         Catch ex As Exception
@@ -1013,7 +1104,7 @@ Public Class Form1
         End Try
     End Sub
 
-    Private Sub cmdWebViewtoJPG_Click(sender As Object, e As EventArgs) Handles cmdWebViewtoJPG.Click
+    Private Sub cmdWebViewtoJPG_Click(sender As Object, e As EventArgs)
         Try
             Dim folderPath_Camera As String = GetProductImageFilePath(txtBarcodelookup.Text.Trim())
 
@@ -1047,9 +1138,9 @@ Public Class Form1
             Dim delPath = GetProductImageFilePath(txtBarcodelookup.Text.Trim())
             If System.IO.File.Exists(delPath) Then
                 System.IO.File.Delete(delPath)
-                PictureBox2.ImageLocation = Nothing
-                ' PictureBox2.SizeMode = PictureBoxSizeMode.Zoom
-                PictureBox2.Refresh()
+                picGooglePickPreview.ImageLocation = Nothing
+                ' picGooglePickPreview.SizeMode = PictureBoxSizeMode.Zoom
+                picGooglePickPreview.Refresh()
                 'Timer1.Stop()
 
                 'If txtPackSku.Text = String.Empty Then
