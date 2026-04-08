@@ -6,7 +6,6 @@ Imports System.Threading
 Imports System.Web.Script.Serialization
 Imports System.Windows.Forms.VisualStyles.VisualStyleElement
 Imports System.Xml
-Imports C1.Win.C1TrueDBGrid.Localization
 Imports DevExpress.Utils
 Imports HtmlAgilityPack
 Imports Microsoft.SqlServer
