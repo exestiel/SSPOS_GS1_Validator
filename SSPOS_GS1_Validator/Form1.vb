@@ -20,6 +20,7 @@ Imports System.Data
 Imports System.Data.SqlClient
 Imports System.Data.Linq.SqlClient
 Imports System.Threading.Tasks
+Imports System.Diagnostics
 Public Class Form1
     Private Shared conn_string As String
     Private Shared sql_conn As SqlConnection
@@ -124,10 +125,154 @@ Public Class Form1
 
             PaintSplitContainerDarkEdges()
 
+            InitializeEchoConvertUi()
+
         Catch ex As Exception
             MessageBox.Show(ex.Message)
         End Try
 
+    End Sub
+
+    Private Sub InitializeEchoConvertUi()
+        EchoConvertRunner.EnsureLayout()
+        Dim root = EchoConvertRunner.GetEchoConvertRoot()
+        txtEchoInput.Text = Path.Combine(root, "source", "inventory.csv")
+        txtEchoOutput.Text = Path.Combine(root, "result", "Inventory_Final.csv")
+        txtEchoDept.Text = Path.Combine(root, "source", "dep.csv")
+        txtEchoLog.Clear()
+    End Sub
+
+    Private Sub AppendEchoLog(text As String)
+        If txtEchoLog.TextLength > 0 Then txtEchoLog.AppendText(vbCrLf)
+        txtEchoLog.AppendText(text)
+        txtEchoLog.SelectionStart = txtEchoLog.TextLength
+        txtEchoLog.ScrollToCaret()
+    End Sub
+
+    Private Sub btnEchoBrowseInput_Click(sender As Object, e As EventArgs) Handles btnEchoBrowseInput.Click
+        OpenFileDialogEcho.FileName = If(String.IsNullOrWhiteSpace(txtEchoInput.Text), "inventory.csv", Path.GetFileName(txtEchoInput.Text))
+        If Not String.IsNullOrWhiteSpace(txtEchoInput.Text) Then
+            Try
+                OpenFileDialogEcho.InitialDirectory = Path.GetDirectoryName(txtEchoInput.Text)
+            Catch
+            End Try
+        End If
+        If OpenFileDialogEcho.ShowDialog(Me) = DialogResult.OK Then
+            txtEchoInput.Text = OpenFileDialogEcho.FileName
+        End If
+    End Sub
+
+    Private Sub btnEchoBrowseOutput_Click(sender As Object, e As EventArgs) Handles btnEchoBrowseOutput.Click
+        SaveFileDialogEcho.FileName = If(String.IsNullOrWhiteSpace(txtEchoOutput.Text), "Inventory_Final.csv", Path.GetFileName(txtEchoOutput.Text))
+        If Not String.IsNullOrWhiteSpace(txtEchoOutput.Text) Then
+            Try
+                SaveFileDialogEcho.InitialDirectory = Path.GetDirectoryName(txtEchoOutput.Text)
+            Catch
+            End Try
+        End If
+        If SaveFileDialogEcho.ShowDialog(Me) = DialogResult.OK Then
+            txtEchoOutput.Text = SaveFileDialogEcho.FileName
+        End If
+    End Sub
+
+    Private Sub btnEchoBrowseDept_Click(sender As Object, e As EventArgs) Handles btnEchoBrowseDept.Click
+        OpenFileDialogEcho.FileName = If(String.IsNullOrWhiteSpace(txtEchoDept.Text), "dep.csv", Path.GetFileName(txtEchoDept.Text))
+        If Not String.IsNullOrWhiteSpace(txtEchoDept.Text) Then
+            Try
+                OpenFileDialogEcho.InitialDirectory = Path.GetDirectoryName(txtEchoDept.Text)
+            Catch
+            End Try
+        End If
+        If OpenFileDialogEcho.ShowDialog(Me) = DialogResult.OK Then
+            txtEchoDept.Text = OpenFileDialogEcho.FileName
+        End If
+    End Sub
+
+    Private Sub btnEchoRunExport_Click(sender As Object, e As EventArgs) Handles btnEchoRunExport.Click
+        Try
+            If String.IsNullOrWhiteSpace(txtEchoInput.Text) OrElse Not File.Exists(txtEchoInput.Text.Trim()) Then
+                MessageBox.Show(Me, "Choose an existing raw inventory CSV file.", "Echo.Convert", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+            If String.IsNullOrWhiteSpace(txtEchoOutput.Text) Then
+                MessageBox.Show(Me, "Choose an export output path.", "Echo.Convert", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+            Dim outDir = Path.GetDirectoryName(txtEchoOutput.Text.Trim())
+            If Not String.IsNullOrEmpty(outDir) Then Directory.CreateDirectory(outDir)
+            Dim r = EchoConvertRunner.RunInventoryExport(txtEchoInput.Text.Trim(), txtEchoOutput.Text.Trim(), txtEchoDept.Text.Trim())
+            AppendEchoLog(r.Output)
+            If r.ExitCode <> 0 Then
+                MessageBox.Show(Me, "inventory_export.py exited with code " & r.ExitCode.ToString(), "Echo.Convert", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            End If
+        Catch ex As Exception
+            MessageBox.Show(ex.Message)
+        End Try
+    End Sub
+
+    Private Sub btnEchoValidate_Click(sender As Object, e As EventArgs) Handles btnEchoValidate.Click
+        Try
+            If String.IsNullOrWhiteSpace(txtEchoOutput.Text) OrElse Not File.Exists(txtEchoOutput.Text.Trim()) Then
+                MessageBox.Show(Me, "The ""Export result"" file must exist (run export first or pick a CSV with a UPCA column).", "Echo.Convert", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+            Dim p = txtEchoOutput.Text.Trim()
+            Dim invalidOut = Path.Combine(Path.GetDirectoryName(p), Path.GetFileNameWithoutExtension(p) & "_invalid.csv")
+            Dim r = EchoConvertRunner.RunValidateUpca(p, invalidOut)
+            AppendEchoLog(r.Output)
+            If r.ExitCode <> 0 Then
+                MessageBox.Show(Me, "validate_upca_check.py exited with code " & r.ExitCode.ToString(), "Echo.Convert", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            End If
+        Catch ex As Exception
+            MessageBox.Show(ex.Message)
+        End Try
+    End Sub
+
+    Private Sub btnEchoExtract_Click(sender As Object, e As EventArgs) Handles btnEchoExtract.Click
+        Try
+            If String.IsNullOrWhiteSpace(txtEchoInput.Text) OrElse Not File.Exists(txtEchoInput.Text.Trim()) Then
+                MessageBox.Show(Me, "Choose an existing raw inventory CSV file.", "Echo.Convert", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+            Dim root = EchoConvertRunner.GetEchoConvertRoot()
+            Dim extracted = Path.Combine(root, "source", "extracted.csv")
+            Directory.CreateDirectory(Path.GetDirectoryName(extracted))
+            Dim r = EchoConvertRunner.RunExtractInventory(txtEchoInput.Text.Trim(), extracted, txtEchoDept.Text.Trim())
+            AppendEchoLog(r.Output)
+            If r.ExitCode <> 0 Then
+                MessageBox.Show(Me, "extract_inventory.py exited with code " & r.ExitCode.ToString(), "Echo.Convert", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            End If
+        Catch ex As Exception
+            MessageBox.Show(ex.Message)
+        End Try
+    End Sub
+
+    Private Sub btnEchoAddUpca_Click(sender As Object, e As EventArgs) Handles btnEchoAddUpca.Click
+        Try
+            Dim root = EchoConvertRunner.GetEchoConvertRoot()
+            Dim extracted = Path.Combine(root, "source", "extracted.csv")
+            Dim withUpca = Path.Combine(root, "result", "extracted_with_upca.csv")
+            If Not File.Exists(extracted) Then
+                MessageBox.Show(Me, "Run ""Extract only"" first (expected: " & extracted & ").", "Echo.Convert", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+            Directory.CreateDirectory(Path.Combine(root, "result"))
+            Dim r = EchoConvertRunner.RunAddUpca(extracted, withUpca, txtEchoDept.Text.Trim())
+            AppendEchoLog(r.Output)
+            If r.ExitCode <> 0 Then
+                MessageBox.Show(Me, "add_upca.py exited with code " & r.ExitCode.ToString(), "Echo.Convert", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            End If
+        Catch ex As Exception
+            MessageBox.Show(ex.Message)
+        End Try
+    End Sub
+
+    Private Sub lnkEchoGithub_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles lnkEchoGithub.LinkClicked
+        Try
+            Process.Start(New ProcessStartInfo("https://github.com/exestiel/Echo.Convert") With {.UseShellExecute = True})
+        Catch ex As Exception
+            MessageBox.Show(ex.Message)
+        End Try
     End Sub
 
     Private splitOverlayPending As Boolean

@@ -53,6 +53,24 @@ Partial Class Form1
         Me.Label5 = New System.Windows.Forms.Label()
         Me.Button3 = New System.Windows.Forms.Button()
         Me.WebView22 = New Microsoft.Web.WebView2.WinForms.WebView2()
+        Me.TabPageEcho = New System.Windows.Forms.TabPage()
+        Me.grpEcho = New System.Windows.Forms.GroupBox()
+        Me.lnkEchoGithub = New System.Windows.Forms.LinkLabel()
+        Me.btnEchoAddUpca = New System.Windows.Forms.Button()
+        Me.btnEchoExtract = New System.Windows.Forms.Button()
+        Me.btnEchoValidate = New System.Windows.Forms.Button()
+        Me.btnEchoRunExport = New System.Windows.Forms.Button()
+        Me.btnEchoBrowseDept = New System.Windows.Forms.Button()
+        Me.txtEchoDept = New System.Windows.Forms.TextBox()
+        Me.lblEchoDept = New System.Windows.Forms.Label()
+        Me.btnEchoBrowseOutput = New System.Windows.Forms.Button()
+        Me.txtEchoOutput = New System.Windows.Forms.TextBox()
+        Me.lblEchoOutput = New System.Windows.Forms.Label()
+        Me.btnEchoBrowseInput = New System.Windows.Forms.Button()
+        Me.txtEchoInput = New System.Windows.Forms.TextBox()
+        Me.lblEchoInput = New System.Windows.Forms.Label()
+        Me.lblEchoTitle = New System.Windows.Forms.Label()
+        Me.txtEchoLog = New System.Windows.Forms.TextBox()
         Me.TabPage1 = New System.Windows.Forms.TabPage()
         Me.GroupBox3 = New System.Windows.Forms.GroupBox()
         Me.cmdSaveProductImageFolder = New System.Windows.Forms.Button()
@@ -73,6 +91,11 @@ Partial Class Form1
         Me.txtNamePosition = New System.Windows.Forms.TextBox()
         Me.Label2 = New System.Windows.Forms.Label()
         Me.OpenFileDialog1 = New System.Windows.Forms.OpenFileDialog()
+        Me.OpenFileDialogEcho = New System.Windows.Forms.OpenFileDialog()
+        Me.OpenFileDialogEcho.Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*"
+        Me.SaveFileDialogEcho = New System.Windows.Forms.SaveFileDialog()
+        Me.SaveFileDialogEcho.DefaultExt = "csv"
+        Me.SaveFileDialogEcho.Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*"
         Me.FolderBrowserDialogProductImage = New System.Windows.Forms.FolderBrowserDialog()
         Me.ToolTip1 = New System.Windows.Forms.ToolTip(Me.components)
         Me.TabControl1.SuspendLayout()
@@ -91,6 +114,8 @@ Partial Class Form1
         Me.FlowLayoutPanel2.SuspendLayout()
         Me.TabPage4.SuspendLayout()
         CType(Me.WebView22, System.ComponentModel.ISupportInitialize).BeginInit()
+        Me.TabPageEcho.SuspendLayout()
+        Me.grpEcho.SuspendLayout()
         Me.TabPage1.SuspendLayout()
         Me.GroupBox3.SuspendLayout()
         Me.GroupBox2.SuspendLayout()
@@ -102,6 +127,7 @@ Partial Class Form1
         '
         Me.TabControl1.BackColor = System.Drawing.Color.FromArgb(CType(CType(48, Byte), Integer), CType(CType(48, Byte), Integer), CType(CType(48, Byte), Integer))
         Me.TabControl1.Controls.Add(Me.TabPage2)
+        Me.TabControl1.Controls.Add(Me.TabPageEcho)
         Me.TabControl1.Controls.Add(Me.TabPage1)
         Me.TabControl1.Dock = System.Windows.Forms.DockStyle.Fill
         Me.TabControl1.DrawMode = System.Windows.Forms.TabDrawMode.OwnerDrawFixed
@@ -499,6 +525,213 @@ Partial Class Form1
         Me.WebView22.TabIndex = 25
         Me.WebView22.ZoomFactor = 1.0R
         '
+        'TabPageEcho
+        '
+        Me.TabPageEcho.BackColor = System.Drawing.Color.FromArgb(CType(CType(48, Byte), Integer), CType(CType(48, Byte), Integer), CType(CType(48, Byte), Integer))
+        Me.TabPageEcho.Controls.Add(Me.grpEcho)
+        Me.TabPageEcho.Controls.Add(Me.txtEchoLog)
+        Me.txtEchoLog.Dock = System.Windows.Forms.DockStyle.Bottom
+        Me.txtEchoLog.Height = 200
+        Me.grpEcho.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.TabPageEcho.Location = New System.Drawing.Point(4, 22)
+        Me.TabPageEcho.Name = "TabPageEcho"
+        Me.TabPageEcho.Padding = New System.Windows.Forms.Padding(3)
+        Me.TabPageEcho.Size = New System.Drawing.Size(1274, 696)
+        Me.TabPageEcho.TabIndex = 2
+        Me.TabPageEcho.Text = "GS1 Export"
+        Me.TabPageEcho.UseVisualStyleBackColor = False
+        '
+        'grpEcho
+        '
+        Me.grpEcho.Controls.Add(Me.lnkEchoGithub)
+        Me.grpEcho.Controls.Add(Me.btnEchoAddUpca)
+        Me.grpEcho.Controls.Add(Me.btnEchoExtract)
+        Me.grpEcho.Controls.Add(Me.btnEchoValidate)
+        Me.grpEcho.Controls.Add(Me.btnEchoRunExport)
+        Me.grpEcho.Controls.Add(Me.btnEchoBrowseDept)
+        Me.grpEcho.Controls.Add(Me.txtEchoDept)
+        Me.grpEcho.Controls.Add(Me.lblEchoDept)
+        Me.grpEcho.Controls.Add(Me.btnEchoBrowseOutput)
+        Me.grpEcho.Controls.Add(Me.txtEchoOutput)
+        Me.grpEcho.Controls.Add(Me.lblEchoOutput)
+        Me.grpEcho.Controls.Add(Me.btnEchoBrowseInput)
+        Me.grpEcho.Controls.Add(Me.txtEchoInput)
+        Me.grpEcho.Controls.Add(Me.lblEchoInput)
+        Me.grpEcho.Controls.Add(Me.lblEchoTitle)
+        Me.grpEcho.ForeColor = System.Drawing.Color.White
+        Me.grpEcho.Name = "grpEcho"
+        Me.grpEcho.TabIndex = 0
+        Me.grpEcho.TabStop = False
+        Me.grpEcho.Text = "Echo.Convert (inventory CSV → GS1 / UPC columns)"
+        '
+        'lnkEchoGithub
+        '
+        Me.lnkEchoGithub.ActiveLinkColor = System.Drawing.Color.LightSkyBlue
+        Me.lnkEchoGithub.AutoSize = True
+        Me.lnkEchoGithub.LinkColor = System.Drawing.Color.LightSteelBlue
+        Me.lnkEchoGithub.Location = New System.Drawing.Point(16, 288)
+        Me.lnkEchoGithub.Name = "lnkEchoGithub"
+        Me.lnkEchoGithub.Size = New System.Drawing.Size(229, 13)
+        Me.lnkEchoGithub.TabIndex = 13
+        Me.lnkEchoGithub.TabStop = True
+        Me.lnkEchoGithub.Text = "Upstream project: github.com/exestiel/Echo.Convert"
+        '
+        'btnEchoAddUpca
+        '
+        Me.btnEchoAddUpca.ForeColor = System.Drawing.Color.Black
+        Me.btnEchoAddUpca.Location = New System.Drawing.Point(552, 232)
+        Me.btnEchoAddUpca.Name = "btnEchoAddUpca"
+        Me.btnEchoAddUpca.Size = New System.Drawing.Size(160, 28)
+        Me.btnEchoAddUpca.TabIndex = 12
+        Me.btnEchoAddUpca.Text = "Add UPCA (2nd pass)"
+        Me.ToolTip1.SetToolTip(Me.btnEchoAddUpca, "Reads source\extracted.csv → result\extracted_with_upca.csv")
+        Me.btnEchoAddUpca.UseVisualStyleBackColor = True
+        '
+        'btnEchoExtract
+        '
+        Me.btnEchoExtract.ForeColor = System.Drawing.Color.Black
+        Me.btnEchoExtract.Location = New System.Drawing.Point(376, 232)
+        Me.btnEchoExtract.Name = "btnEchoExtract"
+        Me.btnEchoExtract.Size = New System.Drawing.Size(160, 28)
+        Me.btnEchoExtract.TabIndex = 11
+        Me.btnEchoExtract.Text = "Extract only"
+        Me.ToolTip1.SetToolTip(Me.btnEchoExtract, "Raw inventory → EchoConvert\source\extracted.csv")
+        Me.btnEchoExtract.UseVisualStyleBackColor = True
+        '
+        'btnEchoValidate
+        '
+        Me.btnEchoValidate.ForeColor = System.Drawing.Color.Black
+        Me.btnEchoValidate.Location = New System.Drawing.Point(200, 232)
+        Me.btnEchoValidate.Name = "btnEchoValidate"
+        Me.btnEchoValidate.Size = New System.Drawing.Size(160, 28)
+        Me.btnEchoValidate.TabIndex = 10
+        Me.btnEchoValidate.Text = "Validate UPCA"
+        Me.ToolTip1.SetToolTip(Me.btnEchoValidate, "Checks GS1 check digits on the ""Export result"" file; writes *_invalid.csv next to it if needed.")
+        Me.btnEchoValidate.UseVisualStyleBackColor = True
+        '
+        'btnEchoRunExport
+        '
+        Me.btnEchoRunExport.ForeColor = System.Drawing.Color.Black
+        Me.btnEchoRunExport.Location = New System.Drawing.Point(16, 232)
+        Me.btnEchoRunExport.Name = "btnEchoRunExport"
+        Me.btnEchoRunExport.Size = New System.Drawing.Size(168, 28)
+        Me.btnEchoRunExport.TabIndex = 9
+        Me.btnEchoRunExport.Text = "Run inventory export"
+        Me.ToolTip1.SetToolTip(Me.btnEchoRunExport, "Runs inventory_export.py (hyphenated NN-YYYYY-ZZZZZ rows → UPC/GS1 columns).")
+        Me.btnEchoRunExport.UseVisualStyleBackColor = True
+        '
+        'btnEchoBrowseDept
+        '
+        Me.btnEchoBrowseDept.ForeColor = System.Drawing.Color.Black
+        Me.btnEchoBrowseDept.Location = New System.Drawing.Point(1188, 188)
+        Me.btnEchoBrowseDept.Name = "btnEchoBrowseDept"
+        Me.btnEchoBrowseDept.Size = New System.Drawing.Size(56, 24)
+        Me.btnEchoBrowseDept.TabIndex = 8
+        Me.btnEchoBrowseDept.Text = "..."
+        Me.btnEchoBrowseDept.UseVisualStyleBackColor = True
+        '
+        'txtEchoDept
+        '
+        Me.txtEchoDept.Anchor = CType(((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left) _
+            Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.txtEchoDept.BackColor = System.Drawing.Color.FromArgb(CType(CType(24, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(24, Byte), Integer))
+        Me.txtEchoDept.ForeColor = System.Drawing.Color.White
+        Me.txtEchoDept.Location = New System.Drawing.Point(168, 190)
+        Me.txtEchoDept.Name = "txtEchoDept"
+        Me.txtEchoDept.Size = New System.Drawing.Size(1008, 20)
+        Me.txtEchoDept.TabIndex = 7
+        '
+        'lblEchoDept
+        '
+        Me.lblEchoDept.AutoSize = True
+        Me.lblEchoDept.Location = New System.Drawing.Point(16, 193)
+        Me.lblEchoDept.Name = "lblEchoDept"
+        Me.lblEchoDept.Size = New System.Drawing.Size(125, 13)
+        Me.lblEchoDept.TabIndex = 6
+        Me.lblEchoDept.Text = "Department map (optional)"
+        '
+        'btnEchoBrowseOutput
+        '
+        Me.btnEchoBrowseOutput.ForeColor = System.Drawing.Color.Black
+        Me.btnEchoBrowseOutput.Location = New System.Drawing.Point(1188, 156)
+        Me.btnEchoBrowseOutput.Name = "btnEchoBrowseOutput"
+        Me.btnEchoBrowseOutput.Size = New System.Drawing.Size(56, 24)
+        Me.btnEchoBrowseOutput.TabIndex = 5
+        Me.btnEchoBrowseOutput.Text = "..."
+        Me.btnEchoBrowseOutput.UseVisualStyleBackColor = True
+        '
+        'txtEchoOutput
+        '
+        Me.txtEchoOutput.Anchor = CType(((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left) _
+            Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.txtEchoOutput.BackColor = System.Drawing.Color.FromArgb(CType(CType(24, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(24, Byte), Integer))
+        Me.txtEchoOutput.ForeColor = System.Drawing.Color.White
+        Me.txtEchoOutput.Location = New System.Drawing.Point(168, 158)
+        Me.txtEchoOutput.Name = "txtEchoOutput"
+        Me.txtEchoOutput.Size = New System.Drawing.Size(1008, 20)
+        Me.txtEchoOutput.TabIndex = 4
+        '
+        'lblEchoOutput
+        '
+        Me.lblEchoOutput.AutoSize = True
+        Me.lblEchoOutput.Location = New System.Drawing.Point(16, 161)
+        Me.lblEchoOutput.Name = "lblEchoOutput"
+        Me.lblEchoOutput.Size = New System.Drawing.Size(69, 13)
+        Me.lblEchoOutput.TabIndex = 3
+        Me.lblEchoOutput.Text = "Export result"
+        '
+        'btnEchoBrowseInput
+        '
+        Me.btnEchoBrowseInput.ForeColor = System.Drawing.Color.Black
+        Me.btnEchoBrowseInput.Location = New System.Drawing.Point(1188, 124)
+        Me.btnEchoBrowseInput.Name = "btnEchoBrowseInput"
+        Me.btnEchoBrowseInput.Size = New System.Drawing.Size(56, 24)
+        Me.btnEchoBrowseInput.TabIndex = 2
+        Me.btnEchoBrowseInput.Text = "..."
+        Me.btnEchoBrowseInput.UseVisualStyleBackColor = True
+        '
+        'txtEchoInput
+        '
+        Me.txtEchoInput.Anchor = CType(((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left) _
+            Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.txtEchoInput.BackColor = System.Drawing.Color.FromArgb(CType(CType(24, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(24, Byte), Integer))
+        Me.txtEchoInput.ForeColor = System.Drawing.Color.White
+        Me.txtEchoInput.Location = New System.Drawing.Point(168, 126)
+        Me.txtEchoInput.Name = "txtEchoInput"
+        Me.txtEchoInput.Size = New System.Drawing.Size(1008, 20)
+        Me.txtEchoInput.TabIndex = 1
+        '
+        'lblEchoInput
+        '
+        Me.lblEchoInput.AutoSize = True
+        Me.lblEchoInput.Location = New System.Drawing.Point(16, 129)
+        Me.lblEchoInput.Name = "lblEchoInput"
+        Me.lblEchoInput.Size = New System.Drawing.Size(105, 13)
+        Me.lblEchoInput.TabIndex = 0
+        Me.lblEchoInput.Text = "Raw inventory CSV"
+        '
+        'lblEchoTitle
+        '
+        Me.lblEchoTitle.Anchor = CType(((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left) _
+            Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.lblEchoTitle.Location = New System.Drawing.Point(16, 24)
+        Me.lblEchoTitle.Name = "lblEchoTitle"
+        Me.lblEchoTitle.Size = New System.Drawing.Size(1220, 88)
+        Me.lblEchoTitle.TabIndex = 14
+        Me.lblEchoTitle.Text = "Multiline POS inventory CSV → flat file with GS1-style UPC / EAN-13 columns (Echo.Convert logic)." & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "Python 3.11+ must be on PATH (py or python). Scripts ship under EchoConvert\scripts next to the application."
+        '
+        'txtEchoLog
+        '
+        Me.txtEchoLog.BackColor = System.Drawing.Color.FromArgb(CType(CType(24, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(24, Byte), Integer))
+        Me.txtEchoLog.Font = New System.Drawing.Font("Consolas", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.txtEchoLog.ForeColor = System.Drawing.Color.Gainsboro
+        Me.txtEchoLog.Multiline = True
+        Me.txtEchoLog.Name = "txtEchoLog"
+        Me.txtEchoLog.ReadOnly = True
+        Me.txtEchoLog.ScrollBars = System.Windows.Forms.ScrollBars.Vertical
+        Me.txtEchoLog.TabIndex = 1
+        Me.txtEchoLog.TabStop = False
+        '
         'TabPage1
         '
         Me.TabPage1.BackColor = System.Drawing.Color.FromArgb(CType(CType(48, Byte), Integer), CType(CType(48, Byte), Integer), CType(CType(48, Byte), Integer))
@@ -714,7 +947,7 @@ Partial Class Form1
         Me.KeyPreview = True
         Me.Name = "Form1"
         Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen
-        Me.Text = "ScanSoft POS Image Lookup 2.0"
+        Me.Text = "SSPOS GS1 Validator"
         Me.TabControl1.ResumeLayout(False)
         Me.TabPage2.ResumeLayout(False)
         Me.SplitContainer1.Panel1.ResumeLayout(False)
@@ -735,6 +968,8 @@ Partial Class Form1
         Me.TabPage4.ResumeLayout(False)
         Me.TabPage4.PerformLayout()
         CType(Me.WebView22, System.ComponentModel.ISupportInitialize).EndInit()
+        Me.TabPageEcho.ResumeLayout(False)
+        Me.grpEcho.ResumeLayout(False)
         Me.TabPage1.ResumeLayout(False)
         Me.GroupBox3.ResumeLayout(False)
         Me.GroupBox3.PerformLayout()
@@ -749,6 +984,26 @@ Partial Class Form1
     Friend WithEvents TabControl1 As DarkTabControl
     Friend WithEvents TabPage1 As TabPage
     Friend WithEvents TabPage2 As TabPage
+    Friend WithEvents TabPageEcho As TabPage
+    Friend WithEvents grpEcho As GroupBox
+    Friend WithEvents lblEchoTitle As Label
+    Friend WithEvents lblEchoInput As Label
+    Friend WithEvents txtEchoInput As TextBox
+    Friend WithEvents btnEchoBrowseInput As Button
+    Friend WithEvents lblEchoOutput As Label
+    Friend WithEvents txtEchoOutput As TextBox
+    Friend WithEvents btnEchoBrowseOutput As Button
+    Friend WithEvents lblEchoDept As Label
+    Friend WithEvents txtEchoDept As TextBox
+    Friend WithEvents btnEchoBrowseDept As Button
+    Friend WithEvents btnEchoRunExport As Button
+    Friend WithEvents btnEchoValidate As Button
+    Friend WithEvents btnEchoExtract As Button
+    Friend WithEvents btnEchoAddUpca As Button
+    Friend WithEvents lnkEchoGithub As LinkLabel
+    Friend WithEvents txtEchoLog As TextBox
+    Friend WithEvents OpenFileDialogEcho As OpenFileDialog
+    Friend WithEvents SaveFileDialogEcho As SaveFileDialog
     Friend WithEvents cmdSearchBL As Button
     Friend WithEvents TabControl2 As DarkTabControl
     Friend WithEvents TabPage3 As TabPage

@@ -127,6 +127,7 @@
       <DependentUpon>DatabaseConnectionForm.vb</DependentUpon>
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="EchoConvertRunner.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>
@@ -175,6 +176,34 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="4476348.ico" />
+    <Content Include="..\EchoConvert\scripts\add_upca.py">
+      <Link>EchoConvert\scripts\add_upca.py</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\EchoConvert\scripts\dept_map.py">
+      <Link>EchoConvert\scripts\dept_map.py</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\EchoConvert\scripts\extract_inventory.py">
+      <Link>EchoConvert\scripts\extract_inventory.py</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\EchoConvert\scripts\gs1.py">
+      <Link>EchoConvert\scripts\gs1.py</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\EchoConvert\scripts\inventory_export.py">
+      <Link>EchoConvert\scripts\inventory_export.py</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\EchoConvert\scripts\io_utils.py">
+      <Link>EchoConvert\scripts\io_utils.py</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\EchoConvert\scripts\validate_upca_check.py">
+      <Link>EchoConvert\scripts\validate_upca_check.py</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

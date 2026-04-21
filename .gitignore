@@ -45,3 +45,10 @@ _ReSharper*/
 
 ## Cursor plans
 .cursor/plans/*
+
+## Local clone / scratch
+_echo_convert_src/
+
+## Echo.Convert user data (bundled scripts stay in git)
+EchoConvert/source/*.csv
+EchoConvert/result/*.csv
