@@ -6,9 +6,9 @@
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
     <ProjectGuid>{A40086C3-BD74-4719-9749-571B7C2B1DC7}</ProjectGuid>
     <OutputType>WinExe</OutputType>
-    <StartupObject>SSPOS_ImageTool.My.MyApplication</StartupObject>
-    <RootNamespace>SSPOS_ImageTool</RootNamespace>
-    <AssemblyName>SSPOS_ImageTool</AssemblyName>
+    <StartupObject>SSPOS_GS1_Validator.My.MyApplication</StartupObject>
+    <RootNamespace>SSPOS_GS1_Validator</RootNamespace>
+    <AssemblyName>SSPOS_GS1_Validator</AssemblyName>
     <FileAlignment>512</FileAlignment>
     <MyType>WindowsForms</MyType>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
@@ -170,7 +170,7 @@
       <LastGenOutput>Settings.Designer.vb</LastGenOutput>
     </None>
     <None Include="App.config" />
-    <EmbeddedResource Include="SSPOS_ImageTool.gclicx" />
+    <EmbeddedResource Include="SSPOS_GS1_Validator.gclicx" />
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>

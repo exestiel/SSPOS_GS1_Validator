@@ -112,9 +112,9 @@ Namespace My
     Friend Module MySettingsProperty
         
         <Global.System.ComponentModel.Design.HelpKeywordAttribute("My.Settings")>  _
-        Friend ReadOnly Property Settings() As Global.SSPOS_ImageTool.My.MySettings
+        Friend ReadOnly Property Settings() As Global.SSPOS_GS1_Validator.My.MySettings
             Get
-                Return Global.SSPOS_ImageTool.My.MySettings.Default
+                Return Global.SSPOS_GS1_Validator.My.MySettings.Default
             End Get
         End Property
     End Module

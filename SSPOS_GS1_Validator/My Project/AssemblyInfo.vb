@@ -8,10 +8,10 @@ Imports System.Runtime.InteropServices
 
 ' Review the values of the assembly attributes
 
-<Assembly: AssemblyTitle("ScanSoft POS Image Lookup")>
-<Assembly: AssemblyDescription("Barcode image lookup and product JPEG capture for ScanSoft POS.")>
+<Assembly: AssemblyTitle("SSPOS GS1 Validator")>
+<Assembly: AssemblyDescription("GS1 product validation for ScanSoft POS.")>
 <Assembly: AssemblyCompany("")>
-<Assembly: AssemblyProduct("ScanSoft POS Image Lookup")>
+<Assembly: AssemblyProduct("SSPOS GS1 Validator")>
 <Assembly: AssemblyCopyright("Copyright ©  2026")>
 <Assembly: AssemblyTrademark("")>
 

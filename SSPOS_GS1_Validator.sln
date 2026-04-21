@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.4.33103.184
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "SSPOS_ImageTool", "SSPOS_ImageTool\SSPOS_ImageTool.vbproj", "{A40086C3-BD74-4719-9749-571B7C2B1DC7}"
+Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "SSPOS_GS1_Validator", "SSPOS_GS1_Validator\SSPOS_GS1_Validator.vbproj", "{A40086C3-BD74-4719-9749-571B7C2B1DC7}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
